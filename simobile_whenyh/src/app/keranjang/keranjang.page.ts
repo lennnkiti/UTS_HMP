@@ -45,6 +45,7 @@ export class KeranjangPage implements OnInit {
       let stokProduk = this.getStok(item.id);
       if (item.jumlah < stokProduk) {
         item.jumlah++;
+        this.keranjangService.simpanKeLocal();
       }
     }
   }
@@ -60,6 +61,7 @@ export class KeranjangPage implements OnInit {
     } else if (item.jumlah > stokTersedia) {
       item.jumlah = stokTersedia;
     }
+    this.keranjangService.simpanKeLocal();
   }
 
   stokTidakCukup(): boolean {

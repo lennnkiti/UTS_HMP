@@ -10,7 +10,7 @@ import { Theme } from './theme';
   standalone: false,
 })
 export class AppComponent {
-  constructor(public auth: Auth, private router: Router) {
+  constructor(public auth: Auth, private router: Router, private theme: Theme) {
     if (!this.auth.isLoggedIn) {
       this.router.navigate(['/login']);
     }
