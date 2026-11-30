@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TransaksiService, Transaksi } from '../transaksi.service';
 
@@ -12,12 +12,13 @@ export class DetailTransaksiPage implements OnInit {
   index: number = 0;
   transaksi: Transaksi | undefined;
 
-  constructor(private route: ActivatedRoute, private transaksiService: TransaksiService) { }
+  constructor(private route: ActivatedRoute, private transaksiService: TransaksiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.index = params['index'];
       this.transaksi = this.transaksiService.getRiwayat()[this.index];
+      this.cdr.markForCheck();
     })
   }
 

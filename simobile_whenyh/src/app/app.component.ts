@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from './auth';
 import { Theme } from './theme';
+import { Keranjang } from './keranjang';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +11,7 @@ import { Theme } from './theme';
   standalone: false,
 })
 export class AppComponent {
-  constructor(public auth: Auth, private router: Router, private theme: Theme) {
+  constructor(public auth: Auth, private router: Router, private theme: Theme, private keranjang: Keranjang) {
     if (!this.auth.isLoggedIn) {
       this.router.navigate(['/login']);
     }
@@ -19,6 +20,7 @@ export class AppComponent {
 
   logout() {
     this.auth.logout();
+    this.keranjang.muatDariLocal();
     this.router.navigate(['/login']);
   }
 }

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Auth } from './auth';
 
 
 
@@ -14,14 +15,42 @@ export interface ItemKeranjang {
 export class Keranjang {
     private items: ItemKeranjang[] = [];
 
-    constructor() {
-        const storedCart = localStorage.getItem('simobile_keranjang');
-        this.items = storedCart ? JSON.parse(storedCart) : [];
+    constructor(private auth: Auth) {
+        this.muatDariLocal();
+    }
+
+    // ambil id yang lagi login
+    getIdUser(): string {
+        if (this.auth.activeUser) {
+            return this.auth.activeUser.username || this.auth.activeUser.email || this.auth.activeUser.nama;
+        }
+        return '';
+    }
+
+    // baca keranjang dari user yang aktif
+    muatDariLocal() {
+        this.items.length = 0;
+        const idUser = this.getIdUser();
+        if (idUser != '') {
+            const stored = localStorage.getItem('simobile_keranjang');
+            const semuaKeranjang = stored ? JSON.parse(stored) : {};
+            const keranjangUser = semuaKeranjang[idUser] ? semuaKeranjang[idUser] : [];
+            for (let item of keranjangUser) {
+                this.items.push(item);
+            }
+        }
     }
 
     // method pembantu buat simpen perubahan keranjang ke local
     simpanKeLocal() {
-        localStorage.setItem('simobile_keranjang', JSON.stringify(this.items));
+        const idUser = this.getIdUser();
+        if (idUser != '') {
+            const stored = localStorage.getItem('simobile_keranjang');
+            const semuaKeranjang = stored ? JSON.parse(stored) : {};
+            semuaKeranjang[idUser] = this.items;
+            localStorage.setItem('simobile_keranjang', JSON.stringify(semuaKeranjang));
+        }
+
     }
 
     addProduct(produk: any) {
@@ -69,7 +98,14 @@ export class Keranjang {
 
     hapusSemua() {
         this.items.length = 0;
-        localStorage.removeItem('simobile_keranjang');
+        const idUser = this.getIdUser();
+        if (idUser != '') {
+            const stored = localStorage.getItem('simobile_keranjang');
+            const semuaKeranjang = stored ? JSON.parse(stored) : {};
+
+            delete semuaKeranjang[idUser];
+            localStorage.setItem('simobile_keranjang', JSON.stringify(semuaKeranjang));
+        }
     }
 
     getJumlahItem(): number {

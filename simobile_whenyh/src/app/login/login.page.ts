@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../auth';
+import { Keranjang } from '../keranjang';
 
 @Component({
   selector: 'app-login',
@@ -14,7 +15,7 @@ export class LoginPage implements OnInit {
   password = '';
   isError = false;
 
-  constructor(private auth: Auth, private router: Router) { }
+  constructor(private auth: Auth, private router: Router, private keranjang: Keranjang) { }
 
   ngOnInit() {
     if (this.auth.isLoggedIn) {
@@ -28,6 +29,7 @@ export class LoginPage implements OnInit {
         if (response.result === 'success') {
           this.isError = false;
           this.auth.setSession(response.data);
+          this.keranjang.muatDariLocal();
           this.router.navigate(['/dashboard']);
         } else {
           this.isError = true;

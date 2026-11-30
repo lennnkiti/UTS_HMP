@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Produk } from '../produk';
 import { Auth } from '../auth';
 import { TransaksiService } from '../transaksi.service';
@@ -17,7 +17,7 @@ export class DashboardPage implements OnInit {
   totalPenjualan: number = 0;
 
 
-  constructor(public auth: Auth, private produk: Produk, private transaksi: TransaksiService) {
+  constructor(public auth: Auth, private produk: Produk, private transaksi: TransaksiService, private cdr: ChangeDetectorRef) {
     this.namaUser = this.auth.activeUser;
   }
 
@@ -28,7 +28,7 @@ export class DashboardPage implements OnInit {
   }
 
 
-  ionViewEnter() {
+  ionViewWillEnter() {
     this.muatUlang();
   }
 
@@ -37,5 +37,6 @@ export class DashboardPage implements OnInit {
     this.produkTerlaris = this.produk.getProdukTerlaris();
     this.totalPenjualan = this.transaksi.getPenjualanHariIni();
     this.totalTransaksi = this.transaksi.getTransaksiHariIni();
+    this.cdr.markForCheck();
   }
 }

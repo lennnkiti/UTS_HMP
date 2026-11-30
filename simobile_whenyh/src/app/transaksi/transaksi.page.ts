@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Produk } from '../produk';
 import { TransaksiService, Transaksi } from '../transaksi.service';
 
@@ -14,7 +14,8 @@ export class TransaksiPage implements OnInit {
 
   constructor(
     private transaksiService: TransaksiService,
-    private productService: Produk
+    private productService: Produk,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -74,6 +75,7 @@ export class TransaksiPage implements OnInit {
 
   muatUlang() {
     this.daftarTransaksi = this.transaksiService.getRiwayat();
+    this.cdr.markForCheck();
   }
 
 }
