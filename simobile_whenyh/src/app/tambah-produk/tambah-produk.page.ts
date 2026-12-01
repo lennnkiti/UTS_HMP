@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Produk } from '../produk';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-tambah-produk',
@@ -19,7 +20,12 @@ export class TambahProdukPage implements OnInit {
 
   isSubmit: boolean = false;
 
-  constructor(private produkService: Produk, private router: Router) { }
+  imageType: string = 'URL';
+  base64: string = '';
+  pesanErrorKamera: string = '';
+  isUploading: boolean = false;
+
+  constructor(private produkService: Produk, private router: Router, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
   }
@@ -27,24 +33,62 @@ export class TambahProdukPage implements OnInit {
     this.isSubmit = true;
 
     if (this.nama !== '' && this.kategori !== '' && this.harga_beli > 0 && this.harga_jual > 0 && this.stok >= 0) {
+      if (this.imageType == 'Camera') {
+        if (this.base64 == '') {
+          this.pesanErrorKamera = 'Anda belum mengambil foto';
+          return;
+        }
 
-      let idBaru = 'p' + (this.produkService.dataProduk.length + 1);
-      let produkBaru = {
-        id: idBaru,
-        nama: this.nama,
-        kategori: this.kategori,
-        stok: this.stok,
-        harga_beli: this.harga_beli,
-        harga_jual: this.harga_jual,
-        terjual: 0,
-        gambar: this.gambar,
-        deskripsi: this.deskripsi
-      };
+        const namaFile = this.nama.trim().replace(/\s+/g, '_') + '_' + Date.now();
+        this.isUploading = true;
+        this.pesanErrorKamera = '';
 
-      this.produkService.dataProduk.push(produkBaru);
-      this.resetForm();
-      this.router.navigate(['/produk']);
+        this.produkService.uploadImage(namaFile, this.base64).subscribe({
+          next: (response: any) => {
+            this.isUploading = false;
+            if (response.result == 'success') {
+              this.gambar = "https://ubaya.fun/hybrid/160424011/simobile_whenyh/images/" + namaFile + ".png";
+              this.prosesSimpanProduk();
+            } else {
+              this.pesanErrorKamera = 'Gagal upload foto ke server!';
+            }
+            this.cdr.markForCheck();
+          }, error: () => {
+            this.isUploading = false;
+            this.pesanErrorKamera = 'Gagal terhubung ke server saat upload foto';
+            this.cdr.markForCheck();
+          }
+        });
+      } else {
+        this.prosesSimpanProduk();
+      }
     }
+  }
+
+  prosesSimpanProduk() {
+    this.produkService.tambahProduk(
+      this.nama,
+      this.kategori,
+      this.stok,
+      this.harga_beli,
+      this.harga_jual,
+      this.gambar,
+      this.deskripsi
+    ).subscribe({
+      next: (response: any) => {
+        if (response.result === 'success') {
+          this.resetForm();
+          this.router.navigate(['/produk']);
+        } else {
+          this.pesanErrorKamera = response.message || 'Gagal menyimpan produk ke database';
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.pesanErrorKamera = 'Gagal terhubung ke server saat menyimpan produk';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   resetForm() {
@@ -55,6 +99,34 @@ export class TambahProdukPage implements OnInit {
     this.stok = 0;
     this.gambar = '';
     this.deskripsi = '';
+    this.base64 = '';
+    this.imageType = 'URL';
+    this.pesanErrorKamera = '';
     this.isSubmit = false;
+  }
+
+  async captureImage() {
+    this.pesanErrorKamera = '';
+    try {
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+
+      this.base64 = 'data:image/png;base64,' + image.base64String;
+      this.cdr.markForCheck();
+    } catch (err: any) {
+      const pesan = (err?.message || String(err)).toLowerCase();
+
+      if (pesan.includes('denied') || pesan.includes('notallowed') || pesan.includes('permission')) {
+        this.pesanErrorKamera = 'Akses kamera ditolak! Mohon ijinkan akses kamera di pengaturan browser/hp anda, atau gunakan opsi URL gambar';
+      } else if (pesan.includes('cancel')) {
+        this.pesanErrorKamera = 'Anda membatalkan pengambilan foto';
+      } else {
+        this.pesanErrorKamera = 'Gagal mengakses kamera: ' + (err?.message || 'Kamera tidak tersedia');
+      }
+      this.cdr.markForCheck();
+    }
   }
 }

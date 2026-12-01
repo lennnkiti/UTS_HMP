@@ -54,10 +54,43 @@
       <p class="ion-padding-start" style="margin-top: 0; font-size: 12px;">Stok tidak boleh bernilai negatif!</p>
     </ion-text>
 
-    <ion-item>
+        <div class="ion-padding-start ion-padding-top">
+      <ion-label style="font-size: 13px;">Sumber Gambar Produk</ion-label>
+    </div>
+    <ion-radio-group [(ngModel)]="imageType" (ionChange)="pesanErrorKamera = ''">
+      <div style="display: flex;">
+        <ion-item lines="none">
+          <ion-radio value="URL" labelPlacement="end">URL</ion-radio>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-radio value="Camera" labelPlacement="end">Camera</ion-radio>
+        </ion-item>
+      </div>
+    </ion-radio-group>
+
+    <!-- Kalo pilih URL -->
+    <ion-item *ngIf="imageType == 'URL'">
       <ion-input label="URL Gambar" labelPlacement="stacked" placeholder="Biarkan kosong jika belum ada"
         [(ngModel)]="gambar"></ion-input>
     </ion-item>
+    <div *ngIf="imageType == 'URL' && gambar !== ''" class="ion-padding-horizontal ion-margin-top">
+      <ion-img [src]="gambar" style="max-height: 200px; object-fit: contain;"></ion-img>
+    </div>
+
+    <!-- Kalo pilih Kamera -->
+    <div *ngIf="imageType == 'Camera'" class="ion-padding-horizontal ion-margin-top">
+      <ion-button expand="block" color="secondary" (click)="captureImage()">
+        <ion-icon slot="start" name="camera-outline"></ion-icon>
+        Ambil Foto dari Kamera
+      </ion-button>
+
+      <ion-img *ngIf="base64 !== ''" [src]="base64" class="ion-margin-top"
+        style="max-height: 200px; object-fit: contain;"></ion-img>
+
+      <ion-text color="danger" *ngIf="pesanErrorKamera !== ''">
+        <p style="font-size: 13px; margin-top: 8px;">{{ pesanErrorKamera }}</p>
+      </ion-text>
+    </div>
 
     <ion-item>
       <ion-textarea label="Deskripsi*" labelPlacement="stacked" [autoGrow]="true"
@@ -67,8 +100,8 @@
       <p class="ion-padding-start" style="margin-top: 0; font-size: 12px;">Deskripsi barang wajib diisi!</p>
     </ion-text>
   </ion-list>
-
-  <ion-button expand="block" (click)="simpan()" class="ion-margin-top">
-    SIMPAN PRODUK
+  <ion-button expand="block" (click)="simpan()" [disabled]="isUploading" class="ion-margin-top">
+    <ion-spinner *ngIf="isUploading" name="crescent" slot="start"></ion-spinner>
+    {{ isUploading ? 'MENGUPLOAD FOTO...' : 'SIMPAN PRODUK' }}
   </ion-button>
 </ion-content>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../produk';
 
@@ -22,7 +22,7 @@ export class EditProdukPage implements OnInit {
 
   isSubmit: boolean = false;
   constructor(private produkService: Produk,
-    private route: ActivatedRoute, private router: Router) { }
+    private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -33,6 +33,18 @@ export class EditProdukPage implements OnInit {
 
         let produkLama = this.produkService.getProdukById(this.produkId);
 
+        this.produkService.produkDetail(this.produkId).subscribe((data) => {
+          if (data) {
+            this.nama = data.nama;
+            this.kategori = data.kategori;
+            this.harga_beli = data.harga_beli;
+            this.harga_jual = data.harga_jual;
+            this.stok = data.stok;
+            this.gambar = data.gambar;
+            this.deskripsi = data.deskripsi;
+            this.cdr.markForCheck();
+          }
+        });
         if (produkLama) {
           this.nama = produkLama.nama;
           this.kategori = produkLama.kategori;
@@ -51,26 +63,22 @@ export class EditProdukPage implements OnInit {
 
     if (this.nama !== '' && this.kategori !== '' && this.harga_beli > 0 && this.harga_jual > 0 && this.stok >= 0) {
 
-      const index = this.produkService.dataProduk.findIndex(p => p.id === this.produkId);
-
-      if (index !== -1) {
-        const produkLama = this.produkService.dataProduk[index];
-
-        this.produkService.dataProduk[index] = {
-          id: this.produkId,
-          nama: this.nama,
-          kategori: this.kategori,
-          stok: this.stok,
-          harga_beli: this.harga_beli,
-          harga_jual: this.harga_jual,
-          terjual: produkLama.terjual,
-          gambar: this.gambar,
-          deskripsi: this.deskripsi
-        };
-
-        this.isSubmit = false;
-        this.router.navigate(['/produk']);
-      }
+      this.produkService.updateProduk(
+        this.produkId,
+        this.nama,
+        this.kategori,
+        this.stok,
+        this.harga_beli,
+        this.harga_jual,
+        this.gambar,
+        this.deskripsi
+      ).subscribe((response: any) => {
+        if (response.result === 'success') {
+          this.isSubmit = false;
+          this.router.navigate(['/produk']);
+        }
+        this.cdr.markForCheck();
+      });
     }
   }
 }

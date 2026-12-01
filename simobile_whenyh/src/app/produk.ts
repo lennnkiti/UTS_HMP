@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -9,6 +9,76 @@ export class Produk {
 
   produkList(): Observable<any> {
     return this.http.get("https://ubaya.fun/hybrid/160424011/simobile_whenyh/produk_list.php");
+  }
+
+  produkDetail(id: any): Observable<any> {
+    return this.http.get("https://ubaya.fun/hybrid/160424011/simobile_whenyh/produk_detail.php?id=" + id);
+  }
+
+  uploadImage(p_name: string, p_base64: string): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('name', p_name);
+    body.set('base64', p_base64);
+    const urlEncodedData = body.toString();
+    return this.http.post(
+      "https://ubaya.fun/hybrid/160424011/simobile_whenyh/upload_image.php",
+      urlEncodedData,
+      { headers });
+  }
+
+  tambahProduk(
+    nama: string,
+    kategori: string,
+    stok: number,
+    harga_beli: number,
+    harga_jual: number,
+    gambar: string,
+    deskripsi: string
+  ): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('nama', nama);
+    body.set('kategori', kategori);
+    body.set('stok', stok.toString());
+    body.set('harga_beli', harga_beli.toString());
+    body.set('harga_jual', harga_jual.toString());
+    body.set('gambar', gambar);
+    body.set('deskripsi', deskripsi);
+
+    return this.http.post(
+      "https://ubaya.fun/hybrid/160424011/simobile_whenyh/tambah_produk.php",
+      body.toString(),
+      { headers }
+    );
+  }
+
+  updateProduk(
+    id: any,
+    nama: string,
+    kategori: string,
+    stok: number,
+    harga_beli: number,
+    harga_jual: number,
+    gambar: string,
+    deskripsi: string
+  ): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+    body.set('nama', nama);
+    body.set('kategori', kategori);
+    body.set('stok', stok.toString());
+    body.set('harga_beli', harga_beli.toString());
+    body.set('harga_jual', harga_jual.toString());
+    body.set('gambar', gambar);
+    body.set('deskripsi', deskripsi);
+
+    return this.http.post(
+      "https://ubaya.fun/hybrid/160424011/simobile_whenyh/update_produk.php",
+      body.toString(),
+      { headers }
+    );
   }
 
 

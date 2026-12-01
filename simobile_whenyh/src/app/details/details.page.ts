@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Produk } from '../produk';
 import { Keranjang } from '../keranjang';
@@ -19,13 +19,17 @@ export class DetailsPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private produkService: Produk,
-    private keranjang: Keranjang
+    private keranjang: Keranjang,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.produkId = params['id'];
-      this.produkDetail = this.produkService.getProdukById(this.produkId);
+      this.produkService.produkDetail(this.produkId).subscribe((data) => {
+        this.produkDetail = data;
+        this.cdr.markForCheck();
+      });
     });
   }
 
