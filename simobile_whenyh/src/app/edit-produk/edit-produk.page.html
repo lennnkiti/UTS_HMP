@@ -8,8 +8,16 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-list>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat data produk...</p>
+  </div>
 
+  <ion-text color="danger" *ngIf="errorMessage !== ''">
+    <p>{{ errorMessage }}</p>
+  </ion-text>
+
+  <ion-list>
     <ion-item>
       <ion-input label="Nama Barang*" labelPlacement="stacked" placeholder="Contoh: Sabun Cuci"
         [(ngModel)]="nama"></ion-input>
@@ -18,7 +26,6 @@
       <p class="ion-padding-start" style="margin-top: 0; font-size: 12px;">Nama barang wajib diisi!</p>
     </ion-text>
 
-    <!-- Gunakan select agar input kategori lebih rapi -->
     <ion-item>
       <ion-select label="Kategori*" labelPlacement="stacked" placeholder="Pilih Kategori" [(ngModel)]="kategori">
         <ion-select-option value="Sembako">Sembako</ion-select-option>
@@ -69,7 +76,8 @@
     </ion-text>
   </ion-list>
 
-  <ion-button expand="block" (click)="simpanPerubahan()" class="ion-margin-top">
-    SIMPAN PRODUK
+  <ion-button expand="block" (click)="simpanPerubahan()" [disabled]="isSaving || isLoading" class="ion-margin-top">
+    <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+    {{ isSaving ? 'MENYIMPAN...' : 'SIMPAN PRODUK' }}
   </ion-button>
 </ion-content>

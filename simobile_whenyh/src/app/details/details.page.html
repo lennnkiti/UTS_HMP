@@ -5,6 +5,12 @@
     </ion-buttons>
     <ion-title>DETAIL PRODUK</ion-title>
     <ion-buttons slot="end">
+      <ion-button *ngIf="produkDetail" routerLink="/edit-produk/{{ produkDetail.id }}">
+        <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
+      </ion-button>
+      <ion-button *ngIf="produkDetail" color="danger" [disabled]="isDeleting" (click)="hapusProduk()">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
       <ion-button routerLink="/keranjang">
         <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
       </ion-button>
@@ -12,7 +18,16 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding" *ngIf="produkDetail">
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div *ngIf="isLoading || isDeleting" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>{{ isDeleting ? 'Menghapus produk...' : 'Memuat detail produk...' }}</p>
+  </div>
+
+  <ion-text color="danger" *ngIf="errorMessage !== ''">
+    <p>{{ errorMessage }}</p>
+  </ion-text>
+
   <ion-card>
     <img
       [src]="produkDetail.gambar === '' ? 'https://ionicframework.com/docs/img/demos/thumbnail.svg' : produkDetail.gambar"
@@ -58,5 +73,6 @@
 
   <ion-button expand="block" class="ion-margin-top" [disabled]="produkDetail.stok == 0" (click)="tambahKeKeranjang()">
     <ion-icon slot="start" name="cart-outline"></ion-icon> + Keranjang</ion-button>
-  <ion-alert [isOpen]="tampilkanAlert" header="Berhasil" message="Barang berhasil ditambahkan ke keranjang" [buttons]="alertButtons" (didDismiss)="tampilkanAlert = false"></ion-alert>
+  <ion-alert [isOpen]="tampilkanAlert" header="Berhasil" message="Barang berhasil ditambahkan ke keranjang"
+    [buttons]="alertButtons" (didDismiss)="tampilkanAlert = false">></ion-alert>
 </ion-content>

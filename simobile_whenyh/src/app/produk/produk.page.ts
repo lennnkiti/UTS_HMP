@@ -16,6 +16,10 @@ export class ProdukPage implements OnInit {
   semuaProduk: any[] = [];
   alertButtons = ['OK'];
   tampilkanAlert = false;
+  isLoading: boolean = false;
+  errorMessage: string = '';
+
+
 
   constructor(private produk: Produk, private keranjang: Keranjang,
     private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
@@ -26,11 +30,27 @@ export class ProdukPage implements OnInit {
 
 
   ionViewWillEnter() {
-    this.produk.produkList().subscribe((data) => {
-      this.semuaProduk = data;
-      this.cdr.detectChanges();
-      this.munculkanProduk();
-    });
+    this.muatProduk();
+  }
+
+  muatProduk() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.produk.produkList().subscribe(
+      (data) => {
+        this.semuaProduk = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        this.munculkanProduk();
+      },
+      (error) => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat data produk dari server.';
+        this.cdr.markForCheck();
+      }
+    );
   }
 
   getFilteredProduk() {

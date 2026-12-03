@@ -54,7 +54,7 @@
       <p class="ion-padding-start" style="margin-top: 0; font-size: 12px;">Stok tidak boleh bernilai negatif!</p>
     </ion-text>
 
-        <div class="ion-padding-start ion-padding-top">
+    <div class="ion-padding-start ion-padding-top">
       <ion-label style="font-size: 13px;">Sumber Gambar Produk</ion-label>
     </div>
     <ion-radio-group [(ngModel)]="imageType" (ionChange)="pesanErrorKamera = ''">
@@ -68,7 +68,6 @@
       </div>
     </ion-radio-group>
 
-    <!-- Kalo pilih URL -->
     <ion-item *ngIf="imageType == 'URL'">
       <ion-input label="URL Gambar" labelPlacement="stacked" placeholder="Biarkan kosong jika belum ada"
         [(ngModel)]="gambar"></ion-input>
@@ -77,7 +76,6 @@
       <ion-img [src]="gambar" style="max-height: 200px; object-fit: contain;"></ion-img>
     </div>
 
-    <!-- Kalo pilih Kamera -->
     <div *ngIf="imageType == 'Camera'" class="ion-padding-horizontal ion-margin-top">
       <ion-button expand="block" color="secondary" (click)="captureImage()">
         <ion-icon slot="start" name="camera-outline"></ion-icon>

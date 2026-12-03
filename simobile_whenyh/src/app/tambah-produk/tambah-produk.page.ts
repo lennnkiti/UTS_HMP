@@ -66,6 +66,7 @@ export class TambahProdukPage implements OnInit {
   }
 
   prosesSimpanProduk() {
+    this.isUploading = true;
     this.produkService.tambahProduk(
       this.nama,
       this.kategori,
@@ -76,6 +77,7 @@ export class TambahProdukPage implements OnInit {
       this.deskripsi
     ).subscribe({
       next: (response: any) => {
+        this.isUploading = false;
         if (response.result === 'success') {
           this.resetForm();
           this.router.navigate(['/produk']);
@@ -85,6 +87,7 @@ export class TambahProdukPage implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => {
+        this.isUploading = false;
         this.pesanErrorKamera = 'Gagal terhubung ke server saat menyimpan produk';
         this.cdr.markForCheck();
       }

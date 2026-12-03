@@ -7,9 +7,10 @@
 
 
     <ion-buttons slot="end">
-      <ion-button id = "btnKeranjang" routerLink="/keranjang">
+      <ion-button id="btnKeranjang" routerLink="/keranjang">
         <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
-        <ion-badge *ngIf="getJumlahJenisKeranjang() > 0" color="danger" style="position: absolute; top: -5px; right: -5px; font-size: 10px;">
+        <ion-badge *ngIf="getJumlahJenisKeranjang() > 0" color="danger"
+          style="position: absolute; top: -5px; right: -5px; font-size: 10px;">
           {{ getJumlahJenisKeranjang() }}
         </ion-badge>
       </ion-button>
@@ -68,10 +69,22 @@
     </ion-radio-group>
   </ion-list>
 
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat daftar produk...</p>
+  </div>
+
+  <ion-card *ngIf="!isLoading && errorMessage !== ''" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" color="light" size="small" (click)="muatProduk()">Coba Lagi</ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <ion-grid>
     <ion-row *ngFor="let barisProduk of chunkArray(getFilteredProduk(), 2)">
       <ion-col *ngFor="let p of barisProduk">
-        <ion-card class="kartuProduk" >
+        <ion-card class="kartuProduk">
           <img [src]="p.gambar === '' ? 'https://ionicframework.com/docs/img/demos/thumbnail.svg' : p.gambar"
             routerLink="/details/{{ p.id }}" style="height: 350px; object-fit: cover; width: 100%;" />
           <ion-card-header>
@@ -83,31 +96,29 @@
           <ion-card-content>
             <p>Stok: {{ p.stok }}</p>
 
-            
-              <div *ngIf="getJumlahDiKeranjang(p.id) > 0" style="display: flex; align-items: center; justify-content: flex-end;">
-                <ion-button size ="small" color="light" (click)="kurangiDariKeranjang(p)">
-                  <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
-                </ion-button>
-                <ion-input type="number" [value]="keranjangItem(p.id).jumlah" readonly
-                  style="width: 55px; text-align: center; border: 1px solid #ccc; border-radius: 5px; margin: 0 10px;">
-                </ion-input>
-                <ion-button size="small" color="light" [disabled]="getJumlahDiKeranjang(p.id) >= p.stok" (click)="tambahKeKeranjang(p)">
-                  <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-                </ion-button>
-              </div>
-            <ion-button *ngIf="getJumlahDiKeranjang(p.id) === 0" expand="block" size="small" [disabled]="p.stok == 0" (click)="tambahKeKeranjang(p)">
-              + Keranjang
-            </ion-button>
-            
 
-            <ion-button expand="block" size="small" color="danger" routerLink="/edit-produk/{{ p.id }}">
-              <ion-icon slot="start" name="create-outline"></ion-icon>
-              Edit Produk
+            <div *ngIf="getJumlahDiKeranjang(p.id) > 0"
+              style="display: flex; align-items: center; justify-content: flex-end;">
+              <ion-button size="small" color="light" (click)="kurangiDariKeranjang(p)">
+                <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+              </ion-button>
+              <ion-input type="number" [value]="keranjangItem(p.id).jumlah" readonly
+                style="width: 55px; text-align: center; border: 1px solid #ccc; border-radius: 5px; margin: 0 10px;">
+              </ion-input>
+              <ion-button size="small" color="light" [disabled]="getJumlahDiKeranjang(p.id) >= p.stok"
+                (click)="tambahKeKeranjang(p)">
+                <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+              </ion-button>
+            </div>
+            <ion-button *ngIf="getJumlahDiKeranjang(p.id) === 0" expand="block" size="small" [disabled]="p.stok == 0"
+              (click)="tambahKeKeranjang(p)">
+              + Keranjang
             </ion-button>
           </ion-card-content>
         </ion-card>
       </ion-col>
     </ion-row>
   </ion-grid>
-  <ion-alert [isOpen]="tampilkanAlert" header="Berhasil" message="Barang berhasil ditambahkan ke keranjang" [buttons]="alertButtons" (didDismiss)="tampilkanAlert = false"></ion-alert>
+  <ion-alert [isOpen]="tampilkanAlert" header="Berhasil" message="Barang berhasil ditambahkan ke keranjang"
+    [buttons]="alertButtons" (didDismiss)="tampilkanAlert = false"></ion-alert>
 </ion-content>

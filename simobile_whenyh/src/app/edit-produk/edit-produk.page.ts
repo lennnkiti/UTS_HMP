@@ -21,47 +21,55 @@ export class EditProdukPage implements OnInit {
   deskripsi: string = '';
 
   isSubmit: boolean = false;
+
+  isLoading: boolean = false;
+  isSaving: boolean = false;
+  errorMessage: string = '';
+
+
   constructor(private produkService: Produk,
     private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
-      let id = params['id'];
-
+      const id = params['id'];
       if (id !== null) {
         this.produkId = id;
+        this.isLoading = true;
+        this.errorMessage = '';
+        this.cdr.markForCheck();
 
-        let produkLama = this.produkService.getProdukById(this.produkId);
-
-        this.produkService.produkDetail(this.produkId).subscribe((data) => {
-          if (data) {
-            this.nama = data.nama;
-            this.kategori = data.kategori;
-            this.harga_beli = data.harga_beli;
-            this.harga_jual = data.harga_jual;
-            this.stok = data.stok;
-            this.gambar = data.gambar;
-            this.deskripsi = data.deskripsi;
+        this.produkService.produkDetail(this.produkId).subscribe(
+          (data) => {
+            this.isLoading = false;
+            if (data) {
+              this.nama = data.nama;
+              this.kategori = data.kategori;
+              this.harga_beli = data.harga_beli;
+              this.harga_jual = data.harga_jual;
+              this.stok = data.stok;
+              this.gambar = data.gambar;
+              this.deskripsi = data.deskripsi;
+            }
+            this.cdr.markForCheck();
+          },
+          (error) => {
+            this.isLoading = false;
+            this.errorMessage = 'Gagal mengambil data produk dari server.';
             this.cdr.markForCheck();
           }
-        });
-        if (produkLama) {
-          this.nama = produkLama.nama;
-          this.kategori = produkLama.kategori;
-          this.harga_beli = produkLama.harga_beli;
-          this.harga_jual = produkLama.harga_jual;
-          this.stok = produkLama.stok;
-          this.gambar = produkLama.gambar;
-          this.deskripsi = produkLama.deskripsi;
-        }
+        );
       }
     });
   }
 
   simpanPerubahan() {
     this.isSubmit = true;
+    this.errorMessage = '';
 
     if (this.nama !== '' && this.kategori !== '' && this.harga_beli > 0 && this.harga_jual > 0 && this.stok >= 0) {
+      this.isSaving = true;
+      this.cdr.markForCheck();
 
       this.produkService.updateProduk(
         this.produkId,
@@ -72,13 +80,26 @@ export class EditProdukPage implements OnInit {
         this.harga_jual,
         this.gambar,
         this.deskripsi
-      ).subscribe((response: any) => {
-        if (response.result === 'success') {
-          this.isSubmit = false;
-          this.router.navigate(['/produk']);
+      ).subscribe(
+        (response: any) => {
+          this.isSaving = false;
+          if (response.result === 'success') {
+            this.isSubmit = false;
+            alert('Produk berhasil diperbarui');
+            this.router.navigate(['/produk']);
+          } else {
+            this.errorMessage = response.message || 'Gagal memperbarui produk.';
+            alert(this.errorMessage);
+          }
+          this.cdr.markForCheck();
+        },
+        (error) => {
+          this.isSaving = false;
+          this.errorMessage = 'Gagal terhubung ke server saat memperbarui produk.';
+          alert(this.errorMessage);
+          this.cdr.markForCheck();
         }
-        this.cdr.markForCheck();
-      });
+      );
     }
   }
 }

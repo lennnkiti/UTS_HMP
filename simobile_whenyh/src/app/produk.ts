@@ -81,6 +81,17 @@ export class Produk {
     );
   }
 
+  hapusProduk(id: any): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+
+    return this.http.post(
+      "https://ubaya.fun/hybrid/160424011/simobile_whenyh/delete_produk.php",
+      body.toString(),
+      { headers }
+    );
+  }
 
   public dataProduk = [
     { id: 'p01', nama: 'Beras Ramos 5kg', kategori: 'Sembako', stok: 15, harga_beli: 60000, harga_jual: 65000, terjual: 12, gambar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfqMQoBNA13CSOsKqaSA5QxEzh60mF7N6mM_C_zvG6sor6LXaAkD8n2ApD&s=10', deskripsi: 'Beras adalah bagian bulir padi (Oryza sativa) yang telah dipisahkan dari kulit luarnya atau sekam melalui proses penggilingan.' },

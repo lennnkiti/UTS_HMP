@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../produk';
 import { Keranjang } from '../keranjang';
 
@@ -16,21 +16,68 @@ export class DetailsPage implements OnInit {
   alertButtons = ['OK'];
   tampilkanAlert = false;
 
+  isLoading: boolean = false;
+  isDeleting: boolean = false;
+  errorMessage: string = '';
+
   constructor(
     private route: ActivatedRoute,
     private produkService: Produk,
     private keranjang: Keranjang,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router
   ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.produkId = params['id'];
-      this.produkService.produkDetail(this.produkId).subscribe((data) => {
-        this.produkDetail = data;
-        this.cdr.markForCheck();
-      });
+      this.muatDetail();
     });
+  }
+
+  muatDetail() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.produkService.produkDetail(this.produkId).subscribe(
+      (data) => {
+        this.produkDetail = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat detail produk dari server.';
+        this.cdr.markForCheck();
+      }
+    );
+  }
+
+  hapusProduk() {
+    this.isDeleting = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.produkService.hapusProduk(this.produkId).subscribe(
+      (response: any) => {
+        this.isDeleting = false;
+        if (response.result === 'success') {
+          alert('Produk berhasil dihapus');
+          this.router.navigate(['/produk']);
+        } else {
+          this.errorMessage = response.message || 'Gagal menghapus produk.';
+          alert(this.errorMessage);
+        }
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.isDeleting = false;
+        this.errorMessage = 'Gagal terhubung ke server saat menghapus produk.';
+        alert(this.errorMessage);
+        this.cdr.markForCheck();
+      }
+    );
   }
 
   tambahKeKeranjang() {
