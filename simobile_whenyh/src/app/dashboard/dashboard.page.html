@@ -8,9 +8,22 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-item>
+  <ion-item *ngIf="auth.activeUser">
     <h2>Selamat datang, {{ auth.activeUser.nama }}</h2>
   </ion-item>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat data dashboard...</p>
+  </div>
+
+  <ion-card *ngIf="!isLoading && errorMessage !== ''" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" color="light" size="small" (click)="muatUlang()">
+        Coba Lagi
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
   <ion-grid>
     <ion-row>
       <ion-col size="6">
@@ -43,7 +56,7 @@
       </ion-col>
 
       <ion-col size="6">
-        <ion-card>
+        <ion-card *ngIf="produkTerlaris">
           <ion-card-header>
             <ion-card-title>
               Produk Terlaris

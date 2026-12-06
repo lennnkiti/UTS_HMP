@@ -52,7 +52,7 @@ const routes: Routes = [
     loadChildren: () => import('./edit-produk/edit-produk.module').then(m => m.EditProdukPageModule)
   },
   {
-    path: 'detail-transaksi/:index',
+    path: 'detail-transaksi/:id',
     loadChildren: () => import('./detail-transaksi/detail-transaksi.module').then( m => m.DetailTransaksiPageModule)
   },
 

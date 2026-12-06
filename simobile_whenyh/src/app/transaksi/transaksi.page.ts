@@ -1,5 +1,4 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { Produk } from '../produk';
 import { TransaksiService, Transaksi } from '../transaksi.service';
 
 @Component({
@@ -9,77 +8,37 @@ import { TransaksiService, Transaksi } from '../transaksi.service';
   standalone: false,
 })
 export class TransaksiPage implements OnInit {
-
   daftarTransaksi: Transaksi[] = [];
+  isLoading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private transaksiService: TransaksiService,
-    private productService: Produk,
     private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.transaksiService.inisialisasi(this.productService);
-    this.muatUlang();
-    // const dataRaw = [
-    //   {
-    //     tanggal: '27 September 2026',
-    //     items: [
-    //       { produkId: 'p04', jumlah: 2 },
-    //       { produkId: 'p10', jumlah: 3 }
-    //     ]
-    //   },
-    //   {
-    //     tanggal: '28 September 2026',
-    //     items: [
-    //       { produkId: 'p01', jumlah: 1 },
-    //       { produkId: 'p05', jumlah: 5 }
-    //     ]
-    //   },
-    //   {
-    //     tanggal: '29 September 2026',
-    //     items: [
-    //       { produkId: 'p02', jumlah: 2 }
-    //     ]
-    //   }
-    // ];
+  ngOnInit() { }
 
-    // for (let t of dataRaw) {
-    //   let itemsLengkap: ItemBelanja[] = [];
-    //   let totalHarga = 0;
-
-    //   for (let item of t.items) {
-    //     const prod = this.produkService.getProdukById(item.produkId);
-    //     if (prod) {
-    //       itemsLengkap.push({
-    //         nama: prod.nama,
-    //         jumlah: item.jumlah,
-    //         harga: prod.harga_jual
-    //       });
-
-    //       totalHarga += prod.harga_jual * item.jumlah;
-    //     }
-    //   }
-
-    //   this.daftarTransaksi.push({
-    //     tanggal: t.tanggal,
-    //     items: itemsLengkap,
-    //     totalHarga: totalHarga
-    //   });
-    // }
-  }
-
-  ionViewDidEnter() {
+  ionViewWillEnter() {
     this.muatUlang();
   }
 
   muatUlang() {
-    this.daftarTransaksi = this.transaksiService.getRiwayat();
+    this.isLoading = true;
+    this.errorMessage = '';
     this.cdr.markForCheck();
+
+    this.transaksiService.transaksiList().subscribe({
+      next: (data) => {
+        this.daftarTransaksi = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal memuat riwayat transaksi dari server.';
+        this.cdr.markForCheck();
+      }
+    });
   }
-
 }
-
-
-
-

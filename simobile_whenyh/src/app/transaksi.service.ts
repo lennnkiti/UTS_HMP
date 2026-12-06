@@ -1,148 +1,68 @@
 import { Injectable } from '@angular/core';
-import { Produk } from './produk';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-interface ItemRaw {
-    produkId: string;
-    jumlah: number;
-}
-interface TransaksiRaw {
-    tanggal: string;
-    items: ItemRaw[];
+export interface Pelanggan {
+    nama: string;
+    no_hp: string;
 }
 
 export interface ItemBelanja {
+    produk_id: number;
     nama: string;
     jumlah: number;
     harga: number;
-    produkId: string;
 }
 
 export interface Transaksi {
+    id: number;
     tanggal: string;
+    total_harga: number;
+    pelanggan: Pelanggan;
     items: ItemBelanja[];
-    totalHarga: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class TransaksiService {
+    private baseUrl = 'https://ubaya.fun/hybrid/160424011/simobile_whenyh';
 
     private bulan = [
-            'Januari',
-            'Februari',
-            'Maret',
-            'April',
-            'Mei',
-            'Juni',
-            'Juli',
-            'Agustus',
-            'September',
-            'Oktober',
-            'November',
-            'Desember',
-        ];
-
-    private dataRaw: TransaksiRaw[] = [
-        {
-            tanggal: '27 September 2026',
-            items: [
-                { produkId: 'p04', jumlah: 2 },
-                { produkId: 'p10', jumlah: 3 },
-            ],
-        },
-        {
-            tanggal: '28 September 2026',
-            items: [
-                { produkId: 'p01', jumlah: 1 },
-                { produkId: 'p05', jumlah: 5 },
-            ],
-        },
-        {
-            tanggal: '29 September 2026',
-            items: [{ produkId: 'p02', jumlah: 2 }],
-        },
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     ];
 
-    private riwayat: Transaksi[] = [];
+    constructor(private http: HttpClient) { }
 
-    private sudahInit: boolean = false;
-
-    constructor() {
-
-    }
-
-    inisialisasi(produkService: any) {
-        if (this.sudahInit) {
-            return;
-        }
-        for (let t of this.dataRaw) {
-            let itemsLengkap: ItemBelanja[] = [];
-            let totalharga = 0;
-            for (let item of t.items) {
-                const prod = produkService.getProdukById(item.produkId);
-                if (prod) {
-                    itemsLengkap.push({
-                        nama: prod.nama,
-                        jumlah: item.jumlah,
-                        harga: prod.harga_jual,
-                        produkId: item.produkId
-                    });
-                    totalharga += prod.harga_jual * item.jumlah;
-                }
-            }
-            this.riwayat.push({
-                tanggal: t.tanggal,
-                items: itemsLengkap,
-                totalHarga: totalharga,
-            });
-        }
-        this.sudahInit = true;
-    }
-
-    tambahTransaksi(items: ItemBelanja[], total: number) {
-
+    getTanggalHariIni(): string {
         const sekarang = new Date();
-        const d = sekarang.getDate();
-        const n = sekarang.getMonth(); // 0-11
-        const y = sekarang.getFullYear();
-        const tanggal = d + ' ' + this.bulan[n] + ' ' + y;
-
-        this.riwayat.unshift({
-            tanggal: tanggal,
-            items: items,
-            totalHarga: total,
-        });
-
-        console.log('RIWAYAT SEKARANG:', this.riwayat);
-
+        return sekarang.getDate() + ' ' + this.bulan[sekarang.getMonth()] + ' ' + sekarang.getFullYear();
     }
 
-    getRiwayat(): Transaksi[] {
-        return this.riwayat;
+    transaksiList(): Observable<Transaksi[]> {
+        return this.http.get<Transaksi[]>(`${this.baseUrl}/transaksi_list.php`);
     }
 
-    getTransaksiHariIni(): number {
-        const sekarang = new Date();
-        const hariIni = sekarang.getDate() + ' ' + this.bulan[sekarang.getMonth()] + ' ' + sekarang.getFullYear();
-
-        let jumlah = 0;
-        for (let t of this.riwayat) {
-            if (t.tanggal === hariIni) {
-                jumlah++;
-            }
-        }
-
-        return jumlah;
+    transaksiDetail(id: number | string): Observable<Transaksi> {
+        return this.http.get<Transaksi>(`${this.baseUrl}/transaksi_detail.php?id=${id}`);
     }
 
-    getPenjualanHariIni():number {
-        const sekarang = new Date();
-        const hariIni = sekarang.getDate() + ' ' + this.bulan[sekarang.getMonth()] + ' ' + sekarang.getFullYear();
-        let total = 0;
-        for (let t of this.riwayat) {
-            if (t.tanggal === hariIni) {
-                total += t.totalHarga;
-            }
-        }
-        return total;
+    tambahTransaksi(
+        pelanggan: Pelanggan,
+        items: ItemBelanja[],
+        totalHarga: number
+    ): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('tanggal', this.getTanggalHariIni());
+        body.set('nama_pelanggan', pelanggan.nama);
+        body.set('no_hp', pelanggan.no_hp);
+        body.set('total_harga', totalHarga.toString());
+        body.set('items', JSON.stringify(items));
+
+        return this.http.post(
+            `${this.baseUrl}/tambah_transaksi.php`,
+            body.toString(),
+            { headers }
+        );
     }
 }

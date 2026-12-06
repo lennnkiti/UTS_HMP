@@ -8,6 +8,20 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <div *ngIf="isLoadingStok" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memeriksa stok terbaru dari server...</p>
+  </div>
+
+  <ion-card *ngIf="errorMessage !== ''" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" color="light" size="small" (click)="muatStokDariServer()">
+        Muat Ulang Stok
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <div *ngIf="items.length == 0" style="text-align: center;margin-top: 80px;">
     <ion-icon name="cart-outline" style="font-size: 80px; color: #cccc;">
     </ion-icon>
@@ -55,14 +69,33 @@
 
   <div *ngIf="items.length > 0" style="padding: 16px">
     <ion-card>
+      <ion-card-header>
+        <ion-card-title style="font-size: 16px;">Data Pelanggan</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-input label="Nama Pelanggan" labelPlacement="stacked" placeholder="Kosongkan untuk pakai nama akun login"
+            [(ngModel)]="namaPelanggan">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="No. HP" labelPlacement="stacked" placeholder="Kosongkan untuk pakai No. Telp akun login"
+            [(ngModel)]="noHpPelanggan">
+          </ion-input>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+        <ion-card>
       <ion-card-content>
         <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
           <span style="font-size: 16px;">Total Belanja:</span>
-          <strong style="font-size: 18px;">Rp {{ getTotal() }}</strong>
+          <strong style="font-size: 18px;">Rp {{ getTotal() | number }}</strong>
         </div>
-        <ion-button expand="block" color="success" (click)="konfirmasiTransaksi()">
-          <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
-          Konfirmasi Transaksi
+
+        <ion-button expand="block" color="success" [disabled]="isSubmitting || isLoadingStok" (click)="konfirmasiTransaksi()">
+          <ion-spinner *ngIf="isSubmitting" name="crescent" slot="start"></ion-spinner>
+          <ion-icon *ngIf="!isSubmitting" slot="start" name="checkmark-circle-outline"></ion-icon>
+          {{ isSubmitting ? 'Memproses Transaksi...' : 'Konfirmasi Transaksi' }}
         </ion-button>
 
         <ion-alert [isOpen]="gagalCheckout" header="Gagal Checkout"

@@ -13,29 +13,42 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">TRANSAKSI</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat daftar transaksi...</p>
+  </div>
 
-  <ion-card *ngFor="let t of daftarTransaksi; let i =index" button="true" routerLink="/detail-transaksi/{{ i }}">
+  <ion-card *ngIf="!isLoading && errorMessage !== ''" color="danger">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" color="light" size="small" (click)="muatUlang()">
+        Coba Lagi
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="!isLoading && errorMessage === '' && daftarTransaksi.length === 0" class="ion-text-center ion-padding">
+    <p>Belum ada data transaksi.</p>
+  </div>
+
+  <ion-card *ngFor="let t of daftarTransaksi" button="true" routerLink="/detail-transaksi/{{ t.id }}">
     <ion-card-header>
       <ion-card-subtitle>{{ t.tanggal }}</ion-card-subtitle>
-      <ion-card-title>Item yang dibeli :</ion-card-title>
+      <ion-card-title>{{ t.pelanggan.nama }}</ion-card-title>
+      <ion-card-subtitle>No. HP: {{ t.pelanggan.no_hp }}</ion-card-subtitle>
     </ion-card-header>
 
     <ion-card-content>
       <ion-list lines="none">
         <ion-item *ngFor="let item of t.items">
           <ion-label>
-            {{ item.nama }} {{ item.jumlah }} : Rp {{ item.harga }}
+            {{ item.nama }} ({{ item.jumlah }}x) : Rp {{ item.harga | number }}
           </ion-label>
         </ion-item>
       </ion-list>
 
       <div style="margin-top: 10px; font-weight: bold;">
-        Total harga: Rp {{ t.totalHarga }}
+        Total harga: Rp {{ t.total_harga | number }}
       </div>
     </ion-card-content>
   </ion-card>

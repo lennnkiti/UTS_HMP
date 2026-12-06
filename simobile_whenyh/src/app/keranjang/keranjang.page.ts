@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ItemKeranjang, Keranjang } from '../keranjang';
-import { ItemBelanja, TransaksiService } from '../transaksi.service';
+import { ItemBelanja, Pelanggan, TransaksiService } from '../transaksi.service';
 import { Produk } from '../produk';
-import { Route, Router } from '@angular/router';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-keranjang',
@@ -12,25 +13,59 @@ import { Route, Router } from '@angular/router';
 })
 export class KeranjangPage implements OnInit {
   items: ItemKeranjang[] = [];
+  daftarProduk: any[] = [];
+
+  namaPelanggan: string = '';
+  noHpPelanggan: string = '';
+
   gagalCheckout: boolean = false;
   alertButtons = ['OK'];
 
-  constructor(private keranjangService: Keranjang, private transaksiService: TransaksiService, private produkService: Produk, private router: Router) { }
+  isLoadingStok: boolean = false;
+  isSubmitting: boolean = false;
+  errorMessage: string = '';
+
+  constructor(
+    private keranjangService: Keranjang,
+    private transaksiService: TransaksiService,
+    private produkService: Produk,
+    private auth: Auth,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.items = this.keranjangService.getItems();
   }
 
-  getStok(id: string): number {
-    let semuaProduk = this.produkService.dataProduk;
-    for (let i = 0; i < semuaProduk.length; i++) {
-      if (semuaProduk[i].id === id) {
-        return semuaProduk[i].stok;
-      }
-    }
-    return 0;
+  ionViewWillEnter() {
+    this.items = this.keranjangService.getItems();
+    this.muatStokDariServer();
   }
 
+  muatStokDariServer() {
+    this.isLoadingStok = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.produkService.produkList().subscribe({
+      next: (data) => {
+        this.daftarProduk = data;
+        this.isLoadingStok = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isLoadingStok = false;
+        this.errorMessage = 'Gagal mengambil data stok terbaru dari server.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  getStok(id: any): number {
+    const prod = this.daftarProduk.find(p => p.id == id);
+    return prod ? Number(prod.stok) : 0;
+  }
 
   getTotal() {
     return this.keranjangService.getTotal();
@@ -42,7 +77,7 @@ export class KeranjangPage implements OnInit {
 
   tambah(item: any) {
     if (item.jumlah < 100) {
-      let stokProduk = this.getStok(item.id);
+      const stokProduk = this.getStok(item.id);
       if (item.jumlah < stokProduk) {
         item.jumlah++;
         this.keranjangService.simpanKeLocal();
@@ -55,10 +90,10 @@ export class KeranjangPage implements OnInit {
   }
 
   validasiJumlah(item: any) {
-    let stokTersedia = this.getStok(item.id);
+    const stokTersedia = this.getStok(item.id);
     if (item.jumlah < 1 || item.jumlah == null) {
       item.jumlah = 1;
-    } else if (item.jumlah > stokTersedia) {
+    } else if (stokTersedia > 0 && item.jumlah > stokTersedia) {
       item.jumlah = stokTersedia;
     }
     this.keranjangService.simpanKeLocal();
@@ -74,27 +109,53 @@ export class KeranjangPage implements OnInit {
   }
 
   konfirmasiTransaksi() {
+    this.errorMessage = '';
+
+    if (this.daftarProduk.length === 0) {
+      this.errorMessage = 'Data stok belum termuat dari server. Silakan muat ulang.';
+      this.cdr.markForCheck();
+      return;
+    }
+
     if (this.stokTidakCukup()) {
       this.gagalCheckout = true;
       return;
     }
 
-    let itemBelanja: ItemBelanja[] = [];
-    for (let i of this.items) {
-      itemBelanja.push({
-        nama: i.nama,
-        jumlah: i.jumlah,
-        harga: i.harga_jual,
-        produkId: i.id
-      })
-      this.produkService.kurangiStok(i.id, i.jumlah);
-    }
+    const itemBelanja: ItemBelanja[] = this.items.map(i => ({
+      produk_id: Number(i.id),
+      nama: i.nama,
+      jumlah: Number(i.jumlah),
+      harga: Number(i.harga_jual)
+    }));
 
+    const pelanggan: Pelanggan = {
+      nama: this.namaPelanggan.trim() || this.auth.activeUser?.nama || 'Pelanggan Umum',
+      no_hp: this.noHpPelanggan.trim() || this.auth.activeUser?.noTelp || '-'
+    };
 
-    this.transaksiService.tambahTransaksi(itemBelanja, this.getTotal());
-    this.keranjangService.hapusSemua();
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
 
-    this.router.navigate(['/transaksi']);
+    this.transaksiService.tambahTransaksi(pelanggan, itemBelanja, this.getTotal()).subscribe({
+      next: (response: any) => {
+        this.isSubmitting = false;
+        if (response.result === 'success') {
+          this.keranjangService.hapusSemua();
+          this.namaPelanggan = '';
+          this.noHpPelanggan = '';
+          alert('Transaksi berhasil disimpan ke server!');
+          this.router.navigate(['/transaksi']);
+        } else {
+          this.errorMessage = response.message || 'Gagal menyimpan transaksi.';
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.errorMessage = 'Gagal terhubung ke server saat memproses transaksi.';
+        this.cdr.markForCheck();
+      }
+    });
   }
-
 }
