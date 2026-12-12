@@ -1,3 +1,21 @@
 ion-img {
+  width: 100%;
   height: 200px;
+}
+
+.kolom-dashboard {
+  flex: 0 0 50%;
+  max-width:50%;
+  padding: 10px;
+}
+
+@media (max-width: 768px) {
+  .kolom-dashboard {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  ion-img {
+    height: 150px;
+  }
 }
