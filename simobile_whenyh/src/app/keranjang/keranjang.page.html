@@ -22,6 +22,12 @@
     </ion-card-content>
   </ion-card>
 
+  <ion-card *ngIf="isOffline && items.length != 0" color="warning">
+    <ion-card-content>
+      Mode Offline: Data stok menggunakan cache terakhir. Checkout membutuhkan koneksi internet.
+    </ion-card-content>
+  </ion-card>
+
   <div *ngIf="items.length == 0" style="text-align: center;margin-top: 80px;">
     <ion-icon name="cart-outline" style="font-size: 80px; color: #cccc;">
     </ion-icon>
@@ -85,14 +91,15 @@
         </ion-item>
       </ion-card-content>
     </ion-card>
-        <ion-card>
+    <ion-card>
       <ion-card-content>
         <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
           <span style="font-size: 16px;">Total Belanja:</span>
           <strong style="font-size: 18px;">Rp {{ getTotal() | number }}</strong>
         </div>
 
-        <ion-button expand="block" color="success" [disabled]="isSubmitting || isLoadingStok" (click)="konfirmasiTransaksi()">
+        <ion-button expand="block" color="success" [disabled]="isSubmitting || isLoadingStok || isOffline"
+          (click)="konfirmasiTransaksi()">
           <ion-spinner *ngIf="isSubmitting" name="crescent" slot="start"></ion-spinner>
           <ion-icon *ngIf="!isSubmitting" slot="start" name="checkmark-circle-outline"></ion-icon>
           {{ isSubmitting ? 'Memproses Transaksi...' : 'Konfirmasi Transaksi' }}

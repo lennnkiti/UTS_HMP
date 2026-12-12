@@ -4,6 +4,7 @@ import { ItemKeranjang, Keranjang } from '../keranjang';
 import { ItemBelanja, Pelanggan, TransaksiService } from '../transaksi.service';
 import { Produk } from '../produk';
 import { Auth } from '../auth';
+import { Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-keranjang',
@@ -25,22 +26,42 @@ export class KeranjangPage implements OnInit {
   isSubmitting: boolean = false;
   errorMessage: string = '';
 
+  isOffline: boolean = false;
+
+  private onOnlineHandler = () => {
+    this.isOffline = false;
+    this.muatStokDariServer();
+  };
+
+  private onOfflineHandler = () => {
+    this.isOffline = true;
+    this.cdr.markForCheck();
+  };
+
   constructor(
     private keranjangService: Keranjang,
     private transaksiService: TransaksiService,
     private produkService: Produk,
     private auth: Auth,
     private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {}
+    private cdr: ChangeDetectorRef,
+    private dex: Dexieservice
+  ) { }
 
   ngOnInit() {
     this.items = this.keranjangService.getItems();
   }
 
   ionViewWillEnter() {
+    window.addEventListener('online', this.onOnlineHandler);
+    window.addEventListener('offline', this.onOfflineHandler);
     this.items = this.keranjangService.getItems();
     this.muatStokDariServer();
+  }
+
+  ionViewWillLeave() {
+    window.removeEventListener('online', this.onOnlineHandler);
+    window.removeEventListener('offline', this.onOfflineHandler);
   }
 
   muatStokDariServer() {
@@ -49,14 +70,31 @@ export class KeranjangPage implements OnInit {
     this.cdr.markForCheck();
 
     this.produkService.produkList().subscribe({
-      next: (data) => {
+      next: async (data) => {
         this.daftarProduk = data;
+        this.isOffline = false;
+        try {
+          await this.dex.simpanSemuaProduk(data);
+        } catch (e) {
+          console.error('Gagal menyimpan cache stok ke IndexedDB:', e);
+        }
         this.isLoadingStok = false;
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: async () => {
+        try {
+          const cacheProduk = await this.dex.ambilSemuaProduk();
+          if (cacheProduk.length > 0) {
+            this.daftarProduk = cacheProduk;
+            this.isOffline = true;
+            this.errorMessage = '';
+          } else {
+            this.errorMessage = 'Gagal mengambil data stok terbaru dari server.';
+          }
+        } catch (e) {
+          this.errorMessage = 'Gagal mengambil data stok terbaru dari server.';
+        }
         this.isLoadingStok = false;
-        this.errorMessage = 'Gagal mengambil data stok terbaru dari server.';
         this.cdr.markForCheck();
       }
     });
@@ -110,6 +148,12 @@ export class KeranjangPage implements OnInit {
 
   konfirmasiTransaksi() {
     this.errorMessage = '';
+
+    if (this.isOffline) {
+      this.errorMessage = 'Checkout membutuhkan koneksi internet. Data akan sinkron otomatis saat online.';
+      this.cdr.markForCheck();
+      return;
+    }
 
     if (this.daftarProduk.length === 0) {
       this.errorMessage = 'Data stok belum termuat dari server. Silakan muat ulang.';

@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Produk } from '../produk';
 import { Auth } from '../auth';
 import { Transaksi, TransaksiService } from '../transaksi.service';
+import { Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,18 +18,52 @@ export class DashboardPage implements OnInit {
 
   isLoading: boolean = false;
   errorMessage: string = '';
+  isOffline: boolean = false;
+
+  private onOnlineHandler = () => {
+    this.isOffline = false;
+    this.muatUlang();
+  };
+
+  private onOfflineHandler = () => {
+    this.isOffline = true;
+    this.cdr.markForCheck();
+  };
 
   constructor(
     public auth: Auth,
     private produk: Produk,
     private transaksi: TransaksiService,
-    private cdr: ChangeDetectorRef
-  ) {}
+    private cdr: ChangeDetectorRef,
+    private dex: Dexieservice
+  ) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ionViewWillEnter() {
+    window.addEventListener('online', this.onOnlineHandler);
+    window.addEventListener('offline', this.onOfflineHandler);
     this.muatUlang();
+  }
+
+  ionViewWillLeave() {
+    window.removeEventListener('online', this.onOnlineHandler);
+    window.removeEventListener('offline', this.onOfflineHandler);
+  }
+
+  setRingkasanProduk(daftarProduk: any[]) {
+    this.totalProduk = daftarProduk.length;
+    if (daftarProduk.length > 0) {
+      let terlaris = daftarProduk[0];
+      for (let p of daftarProduk) {
+        if (Number(p.terjual) > Number(terlaris.terjual)) {
+          terlaris = p;
+        }
+      }
+      this.produkTerlaris = terlaris;
+    } else {
+      this.produkTerlaris = null;
+    }
   }
 
   muatUlang() {
@@ -37,20 +72,15 @@ export class DashboardPage implements OnInit {
     this.cdr.markForCheck();
 
     this.produk.produkList().subscribe({
-      next: (produkData: any[]) => {
+      next: async (produkData: any[]) => {
         const daftarProduk = produkData || [];
-        this.totalProduk = daftarProduk.length;
+        this.isOffline = false;
+        this.setRingkasanProduk(daftarProduk);
 
-        if (daftarProduk.length > 0) {
-          let terlaris = daftarProduk[0];
-          for (let p of daftarProduk) {
-            if (Number(p.terjual) > Number(terlaris.terjual)) {
-              terlaris = p;
-            }
-          }
-          this.produkTerlaris = terlaris;
-        } else {
-          this.produkTerlaris = null;
+        try {
+          await this.dex.simpanSemuaProduk(daftarProduk);
+        } catch (e) {
+          console.error('Gagal menyimpan cache produk di dashboard:', e);
         }
 
         this.transaksi.transaksiList().subscribe({
@@ -78,9 +108,20 @@ export class DashboardPage implements OnInit {
           }
         });
       },
-      error: () => {
+      error: async () => {
+        try {
+          const cacheProduk = await this.dex.ambilSemuaProduk();
+          if (cacheProduk.length > 0) {
+            this.setRingkasanProduk(cacheProduk);
+            this.isOffline = true;
+            this.errorMessage = '';
+          } else {
+            this.errorMessage = 'Gagal memuat data produk di dashboard.';
+          }
+        } catch (e) {
+          this.errorMessage = 'Gagal memuat data produk di dashboard.';
+        }
         this.isLoading = false;
-        this.errorMessage = 'Gagal memuat data produk di dashboard.';
         this.cdr.markForCheck();
       }
     });

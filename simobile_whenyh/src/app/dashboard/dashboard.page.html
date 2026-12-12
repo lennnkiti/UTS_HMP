@@ -24,6 +24,11 @@
       </ion-button>
     </ion-card-content>
   </ion-card>
+    <ion-card *ngIf="isOffline" color="warning">
+    <ion-card-content>
+      Mode Offline: Menampilkan ringkasan produk dari cache terakhir. Data transaksi membutuhkan koneksi internet.
+    </ion-card-content>
+  </ion-card>
   <ion-grid>
     <ion-row>
       <ion-col size="6">

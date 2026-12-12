@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Produk } from '../produk';
 import { Keranjang } from '../keranjang';
 import { AnimationController } from '@ionic/angular/lazy';
+import { Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -19,10 +20,22 @@ export class ProdukPage implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
 
+  isOffline: boolean = false;
+
+  private onOnlineHandler = () => {
+    this.isOffline = false;
+    this.muatProduk();
+  }
+
+  private onOfflineHandler = () => {
+    this.isOffline = true;
+    this.cdr.markForCheck();
+  }
+
 
 
   constructor(private produk: Produk, private keranjang: Keranjang,
-    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
 
   ngOnInit() {
 
@@ -30,28 +43,56 @@ export class ProdukPage implements OnInit {
 
 
   ionViewWillEnter() {
+    window.addEventListener('online', this.onOnlineHandler);
+    window.addEventListener('offline', this.onOfflineHandler);
     this.muatProduk();
   }
 
-  muatProduk() {
-    this.isLoading = true;
-    this.errorMessage = '';
-    this.cdr.markForCheck();
+  ionViewWillLeave() {
+  window.removeEventListener('online', this.onOnlineHandler);
+  window.removeEventListener('offline', this.onOfflineHandler);
+}
 
-    this.produk.produkList().subscribe(
-      (data) => {
-        this.semuaProduk = data;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-        this.munculkanProduk();
-      },
-      (error) => {
-        this.isLoading = false;
-        this.errorMessage = 'Gagal memuat data produk dari server.';
-        this.cdr.markForCheck();
+  muatProduk() {
+  this.isLoading = true;
+  this.errorMessage = '';
+  this.cdr.markForCheck();
+  this.produk.produkList().subscribe({
+    next: async (data) => {
+      this.semuaProduk = data;
+      this.isOffline = false;
+      try {
+        await this.dex.simpanSemuaProduk(data);
+      } catch (e) {
+        console.error('Gagal menyimpan cache produk ke IndexedDB:', e);
       }
-    );
-  }
+      this.isLoading = false;
+      this.cdr.markForCheck();
+      this.munculkanProduk();
+    },
+    error: async () => {
+      let adaCache = false;
+      try {
+        const cacheProduk = await this.dex.ambilSemuaProduk();
+        if (cacheProduk.length > 0) {
+          this.semuaProduk = cacheProduk;
+          this.isOffline = true;
+          this.errorMessage = '';
+          adaCache = true;
+        } else {
+          this.errorMessage = 'Tidak ada koneksi internet dan belum ada data produk tersimpan.';
+        }
+      } catch (e) {
+        this.errorMessage = 'Gagal memuat data produk dari server maupun penyimpanan lokal.';
+      }
+      this.isLoading = false;
+      this.cdr.markForCheck();
+      if (adaCache) {
+        setTimeout(() => this.munculkanProduk(), 0);
+      }
+    },
+  });
+}
 
   getFilteredProduk() {
     let hasilFilter = [];

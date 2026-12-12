@@ -33,38 +33,14 @@
       <ion-label>Filter Kategori</ion-label>
     </ion-list-header>
 
-    <ion-radio-group [(ngModel)]="selectedCategory">
-
-      <div style="display: flex; padding-bottom: 10px;">
-        <ion-item lines="none" style=" margin-right: 5px;">
-          <ion-radio value="Semua" slot="start"></ion-radio>
-          <ion-label style="font-size: 14px;">Semua</ion-label>
-        </ion-item>
-
-        <ion-item lines="none" style="margin-right: 5px;">
-          <ion-radio value="Makanan" slot="start"></ion-radio>
-          <ion-label style="font-size: 14px;">Makanan</ion-label>
-        </ion-item>
-
-        <ion-item lines="none" style="margin-right: 5px;">
-          <ion-radio value="Minuman" slot="start"></ion-radio>
-          <ion-label style="font-size: 14px;">Minuman</ion-label>
-        </ion-item>
-
-        <ion-item lines="none" style="margin-right: 5px;">
-          <ion-radio value="Sembako" slot="start"></ion-radio>
-          <ion-label style="font-size: 14px;">Sembako</ion-label>
-        </ion-item>
-
-        <ion-item lines="none" style="margin-right: 5px;">
-          <ion-radio value="Bumbu" slot="start"></ion-radio>
-          <ion-label style="font-size: 14px;">Bumbu</ion-label>
-        </ion-item>
-
-        <ion-item lines="none" style="margin-right: 15px;">
-          <ion-radio value="Kebutuhan Mandi" slot="start"></ion-radio>
-          <ion-label style="font-size: 14px;">Kebutuhan Mandi</ion-label>
-        </ion-item>
+        <ion-radio-group [(ngModel)]="selectedCategory">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 0 16px 12px 16px;">
+        <ion-radio value="Semua" labelPlacement="end" justify="start">Semua</ion-radio>
+        <ion-radio value="Makanan" labelPlacement="end" justify="start">Makanan</ion-radio>
+        <ion-radio value="Minuman" labelPlacement="end" justify="start">Minuman</ion-radio>
+        <ion-radio value="Sembako" labelPlacement="end" justify="start">Sembako</ion-radio>
+        <ion-radio value="Bumbu" labelPlacement="end" justify="start">Bumbu</ion-radio>
+        <ion-radio value="Kebutuhan Mandi" labelPlacement="end" justify="start">Kebutuhan Mandi</ion-radio>
       </div>
     </ion-radio-group>
   </ion-list>
@@ -78,6 +54,12 @@
     <ion-card-content>
       <p>{{ errorMessage }}</p>
       <ion-button fill="outline" color="light" size="small" (click)="muatProduk()">Coba Lagi</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="isOffline" color="warning">
+    <ion-card-content>
+      Mode Offline: Menampilkan daftar produk terakhir dari cache. Data akan sinkron otomatis saat koneksi kembali.
     </ion-card-content>
   </ion-card>
 
