@@ -54,7 +54,11 @@ const routes: Routes = [
   {
     path: 'detail-transaksi/:id',
     loadChildren: () => import('./detail-transaksi/detail-transaksi.module').then( m => m.DetailTransaksiPageModule)
+  },  {
+    path: 'cabang',
+    loadChildren: () => import('./cabang/cabang.module').then( m => m.CabangPageModule)
   },
+
 
 ];
 
