@@ -4,8 +4,8 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class = "ion-padding">
- <ion-card>
+<ion-content class="ion-padding">
+  <ion-card>
     <ion-card-header>
       <ion-card-title>Masuk ke Toko Makmur Jaya</ion-card-title>
     </ion-card-header>
@@ -18,12 +18,15 @@
           <ion-input type="password" label="Password" labelPlacement="floating" [(ngModel)]="password"></ion-input>
         </ion-item>
       </ion-list>
-      <ion-text color="danger" *ngIf="isError">
-        <p>Username atau Password salah!</p>
+
+      <ion-text color="danger" *ngIf="errorMessage !== ''">
+        <p>{{ errorMessage }}</p>
       </ion-text>
 
-      <ion-button expand="block" (click)="login()" class="ion-margin-top">LOGIN</ion-button>
+      <ion-button expand="block" [disabled]="isLoading" (click)="login()" class="ion-margin-top">
+        <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+        {{ isLoading ? 'MEMPROSES...' : 'LOGIN' }}
+      </ion-button>
     </ion-card-content>
   </ion-card>
 </ion-content>
-

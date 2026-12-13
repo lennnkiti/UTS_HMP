@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Auth } from '../auth';
 import { AnimationController } from '@ionic/angular/lazy';
 
@@ -10,7 +10,9 @@ import { AnimationController } from '@ionic/angular/lazy';
 })
 export class ProfilePage implements OnInit {
 
-  constructor(public auth: Auth, private animationCtrl: AnimationController) { }
+  constructor(public auth: Auth, private animationCtrl: AnimationController, private cdr: ChangeDetectorRef
+    
+  ) { }
 
   ngOnInit() {
   }

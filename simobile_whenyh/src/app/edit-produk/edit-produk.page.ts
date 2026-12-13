@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../produk';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-edit-produk',
@@ -21,14 +22,20 @@ export class EditProdukPage implements OnInit {
   deskripsi: string = '';
 
   isSubmit: boolean = false;
-
   isLoading: boolean = false;
   isSaving: boolean = false;
   errorMessage: string = '';
 
+  imageType: string = 'URL';
+  base64: string = '';
+  pesanErrorKamera: string = '';
 
-  constructor(private produkService: Produk,
-    private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private produkService: Produk,
+    private route: ActivatedRoute,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -63,43 +70,102 @@ export class EditProdukPage implements OnInit {
     });
   }
 
+  async captureImage() {
+    this.pesanErrorKamera = '';
+    try {
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+
+      this.base64 = 'data:image/png;base64,' + image.base64String;
+      this.cdr.markForCheck();
+    } catch (err: any) {
+      const pesan = (err?.message || String(err)).toLowerCase();
+
+      if (pesan.includes('denied') || pesan.includes('notallowed') || pesan.includes('permission')) {
+        this.pesanErrorKamera = 'Akses kamera ditolak! Mohon ijinkan akses kamera di pengaturan browser/HP Anda, atau gunakan opsi URL gambar.';
+      } else if (pesan.includes('cancel')) {
+        this.pesanErrorKamera = 'Anda membatalkan pengambilan foto.';
+      } else {
+        this.pesanErrorKamera = 'Gagal mengakses kamera: ' + (err?.message || 'Kamera tidak tersedia');
+      }
+      this.cdr.markForCheck();
+    }
+  }
+
   simpanPerubahan() {
     this.isSubmit = true;
     this.errorMessage = '';
 
     if (this.nama !== '' && this.kategori !== '' && this.harga_beli > 0 && this.harga_jual > 0 && this.stok >= 0) {
-      this.isSaving = true;
-      this.cdr.markForCheck();
-
-      this.produkService.updateProduk(
-        this.produkId,
-        this.nama,
-        this.kategori,
-        this.stok,
-        this.harga_beli,
-        this.harga_jual,
-        this.gambar,
-        this.deskripsi
-      ).subscribe(
-        (response: any) => {
-          this.isSaving = false;
-          if (response.result === 'success') {
-            this.isSubmit = false;
-            alert('Produk berhasil diperbarui');
-            this.router.navigate(['/produk']);
-          } else {
-            this.errorMessage = response.message || 'Gagal memperbarui produk.';
-            alert(this.errorMessage);
-          }
-          this.cdr.markForCheck();
-        },
-        (error) => {
-          this.isSaving = false;
-          this.errorMessage = 'Gagal terhubung ke server saat memperbarui produk.';
-          alert(this.errorMessage);
-          this.cdr.markForCheck();
+      if (this.imageType === 'Camera') {
+        if (this.base64 === '') {
+          this.pesanErrorKamera = 'Anda belum mengambil foto baru.';
+          return;
         }
-      );
+
+        const namaFile = this.nama.trim().replace(/\s+/g, '_') + '_' + Date.now();
+        this.isSaving = true;
+        this.pesanErrorKamera = '';
+        this.cdr.markForCheck();
+
+        this.produkService.uploadImage(namaFile, this.base64).subscribe(
+          (response: any) => {
+            if (response.result === 'success') {
+              this.gambar = 'https://ubaya.fun/hybrid/160424011/simobile_whenyh/images/' + namaFile + '.png';
+              this.prosesUpdateProduk();
+            } else {
+              this.isSaving = false;
+              this.pesanErrorKamera = 'Gagal upload foto ke server!';
+              this.cdr.markForCheck();
+            }
+          },
+          (error) => {
+            this.isSaving = false;
+            this.pesanErrorKamera = 'Gagal terhubung ke server saat upload foto.';
+            this.cdr.markForCheck();
+          }
+        );
+      } else {
+        this.prosesUpdateProduk();
+      }
     }
+  }
+
+  prosesUpdateProduk() {
+    this.isSaving = true;
+    this.cdr.markForCheck();
+
+    this.produkService.updateProduk(
+      this.produkId,
+      this.nama,
+      this.kategori,
+      this.stok,
+      this.harga_beli,
+      this.harga_jual,
+      this.gambar,
+      this.deskripsi
+    ).subscribe(
+      (response: any) => {
+        this.isSaving = false;
+        if (response.result === 'success') {
+          this.isSubmit = false;
+          alert('Produk berhasil diperbarui');
+          this.router.navigate(['/produk']);
+        } else {
+          this.errorMessage = response.message || 'Gagal memperbarui produk.';
+          alert(this.errorMessage);
+        }
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.isSaving = false;
+        this.errorMessage = 'Gagal terhubung ke server saat memperbarui produk.';
+        alert(this.errorMessage);
+        this.cdr.markForCheck();
+      }
+    );
   }
 }

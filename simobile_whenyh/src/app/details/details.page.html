@@ -28,7 +28,7 @@
     <p>{{ errorMessage }}</p>
   </ion-text>
 
-  <ion-card>
+  <ion-card *ngIf="produkDetail">
     <img
       [src]="produkDetail.gambar === '' ? 'https://ionicframework.com/docs/img/demos/thumbnail.svg' : produkDetail.gambar"
       style="width: 100%; height: 260px; object-fit: cover;" />
@@ -71,7 +71,8 @@
     </ion-card-content>
   </ion-card>
 
-  <ion-button expand="block" class="ion-margin-top" [disabled]="produkDetail.stok == 0" (click)="tambahKeKeranjang()">
+  <ion-button *ngIf="produkDetail" expand="block" class="ion-margin-top" [disabled]="produkDetail.stok == 0"
+    (click)="tambahKeKeranjang()">
     <ion-icon slot="start" name="cart-outline"></ion-icon> + Keranjang</ion-button>
   <ion-alert [isOpen]="tampilkanAlert" header="Berhasil" message="Barang berhasil ditambahkan ke keranjang"
     [buttons]="alertButtons" (didDismiss)="tampilkanAlert = false">></ion-alert>

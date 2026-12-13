@@ -49,50 +49,51 @@ export class ProdukPage implements OnInit {
   }
 
   ionViewWillLeave() {
-  window.removeEventListener('online', this.onOnlineHandler);
-  window.removeEventListener('offline', this.onOfflineHandler);
-}
+    window.removeEventListener('online', this.onOnlineHandler);
+    window.removeEventListener('offline', this.onOfflineHandler);
+  }
 
   muatProduk() {
-  this.isLoading = true;
-  this.errorMessage = '';
-  this.cdr.markForCheck();
-  this.produk.produkList().subscribe({
-    next: async (data) => {
-      this.semuaProduk = data;
-      this.isOffline = false;
-      try {
-        await this.dex.simpanSemuaProduk(data);
-      } catch (e) {
-        console.error('Gagal menyimpan cache produk ke IndexedDB:', e);
-      }
-      this.isLoading = false;
-      this.cdr.markForCheck();
-      this.munculkanProduk();
-    },
-    error: async () => {
-      let adaCache = false;
-      try {
-        const cacheProduk = await this.dex.ambilSemuaProduk();
-        if (cacheProduk.length > 0) {
-          this.semuaProduk = cacheProduk;
-          this.isOffline = true;
-          this.errorMessage = '';
-          adaCache = true;
-        } else {
-          this.errorMessage = 'Tidak ada koneksi internet dan belum ada data produk tersimpan.';
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+    
+    this.produk.produkList().subscribe({
+      next: async (data) => {
+        this.semuaProduk = data;
+        this.isOffline = false;
+        try {
+          await this.dex.simpanSemuaProduk(data);
+        } catch (e) {
+          console.error('Gagal menyimpan cache produk ke IndexedDB:', e);
         }
-      } catch (e) {
-        this.errorMessage = 'Gagal memuat data produk dari server maupun penyimpanan lokal.';
-      }
-      this.isLoading = false;
-      this.cdr.markForCheck();
-      if (adaCache) {
-        setTimeout(() => this.munculkanProduk(), 0);
-      }
-    },
-  });
-}
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        this.munculkanProduk();
+      },
+      error: async () => {
+        let adaCache = false;
+        try {
+          const cacheProduk = await this.dex.ambilSemuaProduk();
+          if (cacheProduk.length > 0) {
+            this.semuaProduk = cacheProduk;
+            this.isOffline = true;
+            this.errorMessage = '';
+            adaCache = true;
+          } else {
+            this.errorMessage = 'Tidak ada koneksi internet dan belum ada data produk tersimpan.';
+          }
+        } catch (e) {
+          this.errorMessage = 'Gagal memuat data produk dari server maupun penyimpanan lokal.';
+        }
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        if (adaCache) {
+          setTimeout(() => this.munculkanProduk(), 0);
+        }
+      },
+    });
+  }
 
   getFilteredProduk() {
     let hasilFilter = [];
