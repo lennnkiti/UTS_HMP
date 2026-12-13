@@ -38,8 +38,8 @@ export class TransaksiService {
         return sekarang.getDate() + ' ' + this.bulan[sekarang.getMonth()] + ' ' + sekarang.getFullYear();
     }
 
-    transaksiList(): Observable<Transaksi[]> {
-        return this.http.get<Transaksi[]>(`${this.baseUrl}/transaksi_list.php`);
+    transaksiList(cabangId: any = 'all'): Observable<any> {
+        return this.http.get(`${this.baseUrl}/transaksi_list.php?cabang_id=${cabangId}`);
     }
 
     transaksiDetail(id: number | string): Observable<Transaksi> {
@@ -49,10 +49,12 @@ export class TransaksiService {
     tambahTransaksi(
         pelanggan: Pelanggan,
         items: ItemBelanja[],
-        totalHarga: number
+        totalHarga: number,
+        cabangId: any = 1
     ): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
+        body.set('cabang_id', cabangId.toString());
         body.set('tanggal', this.getTanggalHariIni());
         body.set('nama_pelanggan', pelanggan.nama);
         body.set('no_hp', pelanggan.no_hp);

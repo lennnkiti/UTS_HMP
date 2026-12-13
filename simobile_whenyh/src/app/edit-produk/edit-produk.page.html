@@ -18,6 +18,13 @@
   </ion-text>
 
   <ion-list>
+    <ion-item *ngIf="!auth.isAdmin() && auth.activeUser">
+      <ion-label>
+        <p>Edit Stok Cabang</p>
+        <h3><b>{{ auth.activeUser.nama_cabang }}</b></h3>
+      </ion-label>
+    </ion-item>
+    
     <ion-item>
       <ion-input label="Nama Barang*" labelPlacement="stacked" placeholder="Contoh: Sabun Cuci"
         [(ngModel)]="nama"></ion-input>

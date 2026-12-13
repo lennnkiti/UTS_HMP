@@ -7,12 +7,12 @@ export class Produk {
 
   constructor(private http: HttpClient) { }
 
-  produkList(): Observable<any> {
-    return this.http.get("https://ubaya.fun/hybrid/160424011/simobile_whenyh/produk_list.php");
+  produkList(cabangId: any = 'all'): Observable<any> {
+    return this.http.get("https://ubaya.fun/hybrid/160424011/simobile_whenyh/produk_list.php?cabang_id=" + cabangId);
   }
 
-  produkDetail(id: any): Observable<any> {
-    return this.http.get("https://ubaya.fun/hybrid/160424011/simobile_whenyh/produk_detail.php?id=" + id);
+  produkDetail(id: any, cabangId: any = 'all'): Observable<any> {
+    return this.http.get("https://ubaya.fun/hybrid/160424011/simobile_whenyh/produk_detail.php?id=" + id + "&cabang_id=" + cabangId);
   }
 
   uploadImage(p_name: string, p_base64: string): Observable<any> {
@@ -34,7 +34,8 @@ export class Produk {
     harga_beli: number,
     harga_jual: number,
     gambar: string,
-    deskripsi: string
+    deskripsi: string,
+    cabangId: any = 1
   ): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
@@ -45,6 +46,7 @@ export class Produk {
     body.set('harga_jual', harga_jual.toString());
     body.set('gambar', gambar);
     body.set('deskripsi', deskripsi);
+    body.set('cabang_id', cabangId.toString());
 
     return this.http.post(
       "https://ubaya.fun/hybrid/160424011/simobile_whenyh/tambah_produk.php",
@@ -61,7 +63,8 @@ export class Produk {
     harga_beli: number,
     harga_jual: number,
     gambar: string,
-    deskripsi: string
+    deskripsi: string,
+    cabangId: any = 0
   ): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
@@ -73,6 +76,7 @@ export class Produk {
     body.set('harga_jual', harga_jual.toString());
     body.set('gambar', gambar);
     body.set('deskripsi', deskripsi);
+    body.set('cabang_id', cabangId.toString());
 
     return this.http.post(
       "https://ubaya.fun/hybrid/160424011/simobile_whenyh/update_produk.php",

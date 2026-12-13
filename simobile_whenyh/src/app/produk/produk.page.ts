@@ -3,6 +3,7 @@ import { Produk } from '../produk';
 import { Keranjang } from '../keranjang';
 import { AnimationController } from '@ionic/angular/lazy';
 import { Dexieservice } from '../dexieservice';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-produk',
@@ -22,6 +23,9 @@ export class ProdukPage implements OnInit {
 
   isOffline: boolean = false;
 
+  daftarCabang: any[] = [];
+  cabangDipilih: string = 'all';
+
   private onOnlineHandler = () => {
     this.isOffline = false;
     this.muatProduk();
@@ -32,10 +36,9 @@ export class ProdukPage implements OnInit {
     this.cdr.markForCheck();
   }
 
-
-
   constructor(private produk: Produk, private keranjang: Keranjang,
-    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
+    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef, 
+    private dex: Dexieservice, public auth: Auth) { }
 
   ngOnInit() {
 
@@ -45,6 +48,18 @@ export class ProdukPage implements OnInit {
   ionViewWillEnter() {
     window.addEventListener('online', this.onOnlineHandler);
     window.addEventListener('offline', this.onOfflineHandler);
+
+    this.cabangDipilih = this.auth.getCabangAktif().toString();
+    if (this.auth.isAdmin()) {
+      this.auth.cabangList().subscribe(
+        (data: any[]) => {
+          this.daftarCabang = data;
+          this.cdr.markForCheck();
+        },
+        (error) => { }
+      );
+    }
+
     this.muatProduk();
   }
 
@@ -53,12 +68,18 @@ export class ProdukPage implements OnInit {
     window.removeEventListener('offline', this.onOfflineHandler);
   }
 
+
+  gantiCabang() {
+    this.auth.setCabangAktif(this.cabangDipilih);
+    this.muatProduk();
+  }
+
   muatProduk() {
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
     
-    this.produk.produkList().subscribe({
+    this.produk.produkList(this.auth.getCabangAktif()).subscribe({
       next: async (data) => {
         this.semuaProduk = data;
         this.isOffline = false;

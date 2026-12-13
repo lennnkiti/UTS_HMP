@@ -22,6 +22,24 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-item *ngIf="auth.isAdmin()" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-select label="Cabang" labelPlacement="stacked" [(ngModel)]="cabangDipilih" (ionChange)="gantiCabang()">
+      <ion-select-option value="all">Semua Cabang (Total Stok)</ion-select-option>
+      <ion-select-option *ngFor="let c of daftarCabang" [value]="c.id.toString()">
+        {{ c.nama }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item *ngIf="!auth.isAdmin() && auth.activeUser" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-label>
+      <p>Cabang Aktif</p>
+      <h3><b>{{ auth.activeUser.nama_cabang }}</b></h3>
+    </ion-label>
+  </ion-item>
+  
   <ion-item class="ion-margin-bottom">
     <ion-icon name="search-outline" slot="start"></ion-icon>
     <ion-input label="Cari Barang" labelPlacement="floating" placeholder="Ketik nama produk..."

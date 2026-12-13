@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Produk } from '../produk';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-tambah-produk',
@@ -25,10 +26,28 @@ export class TambahProdukPage implements OnInit {
   pesanErrorKamera: string = '';
   isUploading: boolean = false;
 
-  constructor(private produkService: Produk, private router: Router, private cdr: ChangeDetectorRef) { }
+  daftarCabang: any[] = [];
+  cabangId: number = 1;
+
+  constructor(private produkService: Produk, private router: Router, 
+    private cdr: ChangeDetectorRef, public auth: Auth) { }
 
   ngOnInit() {
+    if (this.auth.isAdmin()) {
+      const aktif = this.auth.getCabangAktif();
+      this.cabangId = (aktif !== 'all') ? Number(aktif) : 1;
+      this.auth.cabangList().subscribe(
+        (data: any[]) => {
+          this.daftarCabang = data;
+          this.cdr.markForCheck();
+        },
+        (error) => { }
+      );
+    } else {
+      this.cabangId = Number(this.auth.getCabangAktif());
+    }
   }
+
   simpan() {
     this.isSubmit = true;
 
@@ -74,7 +93,8 @@ export class TambahProdukPage implements OnInit {
       this.harga_beli,
       this.harga_jual,
       this.gambar,
-      this.deskripsi
+      this.deskripsi,
+      this.cabangId
     ).subscribe({
       next: (response: any) => {
         this.isUploading = false;

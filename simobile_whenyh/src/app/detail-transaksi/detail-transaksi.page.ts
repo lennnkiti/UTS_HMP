@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TransaksiService, Transaksi } from '../transaksi.service';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-detail-transaksi',
@@ -17,7 +18,8 @@ export class DetailTransaksiPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private transaksiService: TransaksiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public auth: Auth
   ) {}
 
   ngOnInit() {

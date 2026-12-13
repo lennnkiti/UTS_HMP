@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../produk';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-edit-produk',
@@ -30,44 +31,66 @@ export class EditProdukPage implements OnInit {
   base64: string = '';
   pesanErrorKamera: string = '';
 
+  daftarCabang: any[] = [];
+  cabangId: number = 1;
+
   constructor(
     private produkService: Produk,
     private route: ActivatedRoute,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public auth: Auth
   ) { }
 
-  ngOnInit() {
+ ngOnInit() {
+    if (this.auth.isAdmin()) {
+      const aktif = this.auth.getCabangAktif();
+      this.cabangId = (aktif !== 'all') ? Number(aktif) : 1;
+      this.auth.cabangList().subscribe(
+        (data: any[]) => {
+          this.daftarCabang = data;
+          this.cdr.markForCheck();
+        },
+        (error) => { }
+      );
+    } else {
+      this.cabangId = Number(this.auth.getCabangAktif());
+    }
+
     this.route.params.subscribe(params => {
       const id = params['id'];
       if (id !== null) {
         this.produkId = id;
-        this.isLoading = true;
-        this.errorMessage = '';
-        this.cdr.markForCheck();
-
-        this.produkService.produkDetail(this.produkId).subscribe(
-          (data) => {
-            this.isLoading = false;
-            if (data) {
-              this.nama = data.nama;
-              this.kategori = data.kategori;
-              this.harga_beli = data.harga_beli;
-              this.harga_jual = data.harga_jual;
-              this.stok = data.stok;
-              this.gambar = data.gambar;
-              this.deskripsi = data.deskripsi;
-            }
-            this.cdr.markForCheck();
-          },
-          (error) => {
-            this.isLoading = false;
-            this.errorMessage = 'Gagal mengambil data produk dari server.';
-            this.cdr.markForCheck();
-          }
-        );
+        this.muatDetailProduk();
       }
     });
+  }
+
+  muatDetailProduk() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.produkService.produkDetail(this.produkId, this.cabangId).subscribe(
+      (data) => {
+        this.isLoading = false;
+        if (data) {
+          this.nama = data.nama;
+          this.kategori = data.kategori;
+          this.harga_beli = data.harga_beli;
+          this.harga_jual = data.harga_jual;
+          this.stok = data.stok;
+          this.gambar = data.gambar;
+          this.deskripsi = data.deskripsi;
+        }
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.isLoading = false;
+        this.errorMessage = 'Gagal mengambil data produk dari server.';
+        this.cdr.markForCheck();
+      }
+    );
   }
 
   async captureImage() {
@@ -146,7 +169,8 @@ export class EditProdukPage implements OnInit {
       this.harga_beli,
       this.harga_jual,
       this.gambar,
-      this.deskripsi
+      this.deskripsi,
+      this.cabangId
     ).subscribe(
       (response: any) => {
         this.isSaving = false;

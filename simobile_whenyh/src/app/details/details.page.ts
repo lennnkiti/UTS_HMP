@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../produk';
 import { Keranjang } from '../keranjang';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-details',
@@ -25,7 +26,8 @@ export class DetailsPage implements OnInit {
     private produkService: Produk,
     private keranjang: Keranjang,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    public auth: Auth
   ) { }
 
   ngOnInit() {
@@ -40,7 +42,7 @@ export class DetailsPage implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
-    this.produkService.produkDetail(this.produkId).subscribe(
+    this.produkService.produkDetail(this.produkId, this.auth.getCabangAktif()).subscribe(
       (data) => {
         this.produkDetail = data;
         this.isLoading = false;
