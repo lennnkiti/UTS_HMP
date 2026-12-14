@@ -8,6 +8,24 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-item *ngIf="auth.isAdmin()" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-select label="Pantau Cabang" labelPlacement="stacked" [(ngModel)]="cabangDipilih" (ionChange)="gantiCabang()">
+      <ion-select-option value="all">Semua Cabang</ion-select-option>
+      <ion-select-option *ngFor="let c of daftarCabang" [value]="c.id.toString()">
+        {{ c.nama }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item *ngIf="!auth.isAdmin() && auth.activeUser" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-label>
+      <p>Cabang Aktif</p>
+      <h3><b>{{ auth.activeUser.nama_cabang }}</b></h3>
+    </ion-label>
+  </ion-item>
+
   <ion-item *ngIf="auth.activeUser">
     <h2>Selamat datang, {{ auth.activeUser.nama }}</h2>
   </ion-item>
@@ -24,14 +42,14 @@
       </ion-button>
     </ion-card-content>
   </ion-card>
-    <ion-card *ngIf="isOffline" color="warning">
+  <ion-card *ngIf="isOffline" color="warning">
     <ion-card-content>
       Mode Offline: Menampilkan ringkasan produk dari cache terakhir. Data transaksi membutuhkan koneksi internet.
     </ion-card-content>
   </ion-card>
   <ion-grid>
     <ion-row>
-      <ion-col class = "kolom-dashboard">
+      <ion-col class="kolom-dashboard">
         <ion-card>
           <ion-card-header>
             <ion-card-title>Total Produk</ion-card-title>

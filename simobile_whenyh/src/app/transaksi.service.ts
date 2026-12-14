@@ -16,6 +16,8 @@ export interface ItemBelanja {
 
 export interface Transaksi {
     id: number;
+    cabang_id?: number; 
+    nama_cabang?: string;
     tanggal: string;
     total_harga: number;
     pelanggan: Pelanggan;

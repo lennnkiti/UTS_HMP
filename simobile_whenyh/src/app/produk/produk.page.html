@@ -95,7 +95,12 @@
           </ion-card-header>
           <ion-card-content>
             <p>Stok: {{ p.stok }}</p>
-
+            <div *ngIf="auth.isAdmin() && cabangDipilih === 'all' && p.stok_cabang" style="margin: 6px 0; font-size: 12px;">
+              <div *ngFor="let sc of p.stok_cabang" style="display: flex; justify-content: space-between;">
+                <span>{{ sc.nama_cabang.replace('Toko Makmur Jaya - ', '') }}:</span>
+                <b>{{ sc.stok }}</b>
+              </div>
+            </div>
 
             <div *ngIf="getJumlahDiKeranjang(p.id) > 0"
               style="display: flex; align-items: center; justify-content: flex-end;">

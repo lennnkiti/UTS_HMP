@@ -28,6 +28,9 @@ export class KeranjangPage implements OnInit {
 
   isOffline: boolean = false;
 
+  daftarCabang: any[] = [];
+  cabangCheckout: number = 1;
+
   private onOnlineHandler = () => {
     this.isOffline = false;
     this.muatStokDariServer();
@@ -42,7 +45,7 @@ export class KeranjangPage implements OnInit {
     private keranjangService: Keranjang,
     private transaksiService: TransaksiService,
     private produkService: Produk,
-    private auth: Auth,
+    public auth: Auth,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private dex: Dexieservice
@@ -56,6 +59,21 @@ export class KeranjangPage implements OnInit {
     window.addEventListener('online', this.onOnlineHandler);
     window.addEventListener('offline', this.onOfflineHandler);
     this.items = this.keranjangService.getItems();
+
+    if (this.auth.isAdmin()) {
+      const aktif = this.auth.getCabangAktif();
+      this.cabangCheckout = (aktif !== 'all') ? Number(aktif) : 1;
+      this.auth.cabangList().subscribe(
+        (data: any[]) => {
+          this.daftarCabang = data;
+          this.cdr.markForCheck();
+        },
+        (error) => { }
+      );
+    } else {
+      this.cabangCheckout = Number(this.auth.getCabangAktif());
+    }
+
     this.muatStokDariServer();
   }
 
@@ -69,7 +87,7 @@ export class KeranjangPage implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
-    this.produkService.produkList().subscribe({
+    this.produkService.produkList(this.cabangCheckout).subscribe({
       next: async (data) => {
         this.daftarProduk = data;
         this.isOffline = false;
@@ -181,7 +199,7 @@ export class KeranjangPage implements OnInit {
     this.isSubmitting = true;
     this.cdr.markForCheck();
 
-    this.transaksiService.tambahTransaksi(pelanggan, itemBelanja, this.getTotal()).subscribe({
+    this.transaksiService.tambahTransaksi(pelanggan, itemBelanja, this.getTotal(), this.cabangCheckout).subscribe({
       next: (response: any) => {
         this.isSubmitting = false;
         if (response.result === 'success') {

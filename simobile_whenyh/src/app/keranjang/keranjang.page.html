@@ -8,6 +8,22 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-item *ngIf="auth.isAdmin()" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-select label="Checkout dari Cabang" labelPlacement="stacked" [(ngModel)]="cabangCheckout"
+      (ionChange)="muatStokDariServer()">
+      <ion-select-option *ngFor="let c of daftarCabang" [value]="c.id">{{ c.nama }}</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item *ngIf="!auth.isAdmin() && auth.activeUser" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-label>
+      <p>Cabang Transaksi</p>
+      <h3><b>{{ auth.activeUser.nama_cabang }}</b></h3>
+    </ion-label>
+  </ion-item>
+  
   <div *ngIf="isLoadingStok" class="ion-text-center ion-padding">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memeriksa stok terbaru dari server...</p>

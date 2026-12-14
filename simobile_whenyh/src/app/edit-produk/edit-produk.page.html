@@ -8,6 +8,7 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+
   <div *ngIf="isLoading" class="ion-text-center ion-padding">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat data produk...</p>
@@ -17,6 +18,13 @@
     <p>{{ errorMessage }}</p>
   </ion-text>
 
+    <ion-item *ngIf="auth.isAdmin()">
+      <ion-select label="Edit Stok untuk Cabang*" labelPlacement="stacked" [(ngModel)]="cabangId"
+        (ionChange)="muatDetailProduk()">
+        <ion-select-option *ngFor="let c of daftarCabang" [value]="c.id">{{ c.nama }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+    
   <ion-list>
     <ion-item *ngIf="!auth.isAdmin() && auth.activeUser">
       <ion-label>

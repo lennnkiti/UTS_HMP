@@ -4,15 +4,28 @@
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title>DAFTAR TRANSAKSI</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="muatUlang()">
-        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-item *ngIf="auth.isAdmin()" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-select label="Filter Cabang" labelPlacement="stacked" [(ngModel)]="cabangDipilih" (ionChange)="gantiCabang()">
+      <ion-select-option value="all">Semua Cabang</ion-select-option>
+      <ion-select-option *ngFor="let c of daftarCabang" [value]="c.id.toString()">
+        {{ c.nama }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-item *ngIf="!auth.isAdmin() && auth.activeUser" color="light">
+    <ion-icon name="storefront-outline" slot="start" color="primary"></ion-icon>
+    <ion-label>
+      <p>Cabang Aktif</p>
+      <h3><b>{{ auth.activeUser.nama_cabang }}</b></h3>
+    </ion-label>
+  </ion-item>
+
   <div *ngIf="isLoading" class="ion-text-center ion-padding">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat daftar transaksi...</p>
@@ -33,7 +46,7 @@
 
   <ion-card *ngFor="let t of daftarTransaksi" button="true" routerLink="/detail-transaksi/{{ t.id }}">
     <ion-card-header>
-      <ion-card-subtitle>{{ t.tanggal }}</ion-card-subtitle>
+      <ion-card-subtitle>{{ t.tanggal }} • {{ t.nama_cabang }}</ion-card-subtitle>
       <ion-card-title>{{ t.pelanggan.nama }}</ion-card-title>
       <ion-card-subtitle>No. HP: {{ t.pelanggan.no_hp }}</ion-card-subtitle>
     </ion-card-header>

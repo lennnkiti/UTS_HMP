@@ -20,6 +20,9 @@ export class DashboardPage implements OnInit {
   errorMessage: string = '';
   isOffline: boolean = false;
 
+  daftarCabang: any[] = [];
+  cabangDipilih: string = 'all';
+
   private onOnlineHandler = () => {
     this.isOffline = false;
     this.muatUlang();
@@ -43,12 +46,29 @@ export class DashboardPage implements OnInit {
   ionViewWillEnter() {
     window.addEventListener('online', this.onOnlineHandler);
     window.addEventListener('offline', this.onOfflineHandler);
+
+    this.cabangDipilih = this.auth.getCabangAktif().toString();
+    if (this.auth.isAdmin()) {
+      this.auth.cabangList().subscribe(
+        (data: any[]) => {
+          this.daftarCabang = data;
+          this.cdr.markForCheck();
+        },
+        (error) => { }
+      );
+    }
+
     this.muatUlang();
   }
 
   ionViewWillLeave() {
     window.removeEventListener('online', this.onOnlineHandler);
     window.removeEventListener('offline', this.onOfflineHandler);
+  }
+
+  gantiCabang() {
+    this.auth.setCabangAktif(this.cabangDipilih);
+    this.muatUlang();
   }
 
   setRingkasanProduk(daftarProduk: any[]) {
@@ -71,7 +91,7 @@ export class DashboardPage implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
-    this.produk.produkList().subscribe({
+    this.produk.produkList(this.auth.getCabangAktif()).subscribe({
       next: async (produkData: any[]) => {
         const daftarProduk = produkData || [];
         this.isOffline = false;
@@ -83,7 +103,7 @@ export class DashboardPage implements OnInit {
           console.error('Gagal menyimpan cache produk di dashboard:', e);
         }
 
-        this.transaksi.transaksiList().subscribe({
+        this.transaksi.transaksiList(this.auth.getCabangAktif()).subscribe({
           next: (trxData: Transaksi[]) => {
             const hariIni = this.transaksi.getTanggalHariIni();
             let jumlahTrx = 0;

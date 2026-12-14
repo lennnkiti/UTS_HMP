@@ -19,6 +19,7 @@ export class ProfilePage implements OnInit {
 
   ionViewDidEnter() {
     this.fadeInAvatar();
+    this.cdr.markForCheck();
   }
 
   fadeInAvatar() {

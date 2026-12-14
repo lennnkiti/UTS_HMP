@@ -15,7 +15,7 @@
     </ion-avatar>
   </div>
 
-  <ion-card class="agaknaik">
+  <ion-card *ngIf = "auth.activeUser" class="agaknaik">
     <ion-card-header class="tengahatas">
       <ion-card-title class="nama">{{ auth.activeUser.nama }}</ion-card-title>
       <ion-card-subtitle>{{ auth.activeUser.role }}</ion-card-subtitle>
