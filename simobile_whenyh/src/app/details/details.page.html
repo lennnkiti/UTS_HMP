@@ -8,7 +8,8 @@
       <ion-button *ngIf="produkDetail" routerLink="/edit-produk/{{ produkDetail.id }}">
         <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
       </ion-button>
-      <ion-button *ngIf="produkDetail" color="danger" [disabled]="isDeleting" (click)="hapusProduk()">
+      <ion-button *ngIf="produkDetail" color="danger" [disabled]="isDeleting || !produkDetail.bisa_dihapus"
+        (click)="hapusProduk()">
         <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
       </ion-button>
       <ion-button routerLink="/keranjang">
@@ -29,20 +30,24 @@
   </ion-text>
 
   <ion-card *ngIf="produkDetail">
-
+    <ion-text color="danger" *ngIf="produkDetail && !produkDetail.bisa_dihapus">
+      <p style="font-size: 12px; text-align: center;">
+        * Produk tidak dapat dihapus karena sudah tercatat di riwayat transaksi.
+      </p>
+    </ion-text>
     <ion-card *ngIf="produkDetail && auth.isAdmin() && produkDetail.stok_cabang">
-    <ion-card-header>
-      <ion-card-title style="font-size: 16px;">Stok di Masing-Masing Cabang</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-list lines="full">
-        <ion-item *ngFor="let sc of produkDetail.stok_cabang">
-          <ion-label class="ion-text-wrap">{{ sc.nama_cabang }}</ion-label>
-          <ion-badge [color]="sc.stok > 0 ? 'success' : 'danger'" slot="end">{{ sc.stok }}</ion-badge>
-        </ion-item>
-      </ion-list>
-    </ion-card-content>
-  </ion-card>
+      <ion-card-header>
+        <ion-card-title style="font-size: 16px;">Stok di Masing-Masing Cabang</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item *ngFor="let sc of produkDetail.stok_cabang">
+            <ion-label class="ion-text-wrap">{{ sc.nama_cabang }}</ion-label>
+            <ion-badge [color]="sc.stok > 0 ? 'success' : 'danger'" slot="end">{{ sc.stok }}</ion-badge>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
 
     <img
       [src]="produkDetail.gambar === '' ? 'https://ionicframework.com/docs/img/demos/thumbnail.svg' : produkDetail.gambar"
