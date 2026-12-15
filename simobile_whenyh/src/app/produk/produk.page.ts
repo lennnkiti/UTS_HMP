@@ -4,6 +4,7 @@ import { Keranjang } from '../keranjang';
 import { AnimationController } from '@ionic/angular/lazy';
 import { Dexieservice } from '../dexieservice';
 import { Auth } from '../auth';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-produk',
@@ -26,18 +27,40 @@ export class ProdukPage implements OnInit {
   daftarCabang: any[] = [];
   cabangDipilih: string = 'all';
 
+  timerSync: Subscription | undefined;
+
+  startSyncTimer() {
+    if (this.timerSync) {
+      return; // biar tidak dobel timer
+    }
+    this.timerSync = interval(3000).subscribe(() => {
+      if (navigator.onLine && this.isOffline) {
+        this.muatProduk();
+      }
+    });
+  }
+
+  stopSyncTimer() {
+    if (this.timerSync) {
+      this.timerSync.unsubscribe();
+      this.timerSync = undefined;
+    }
+  }
+
   private onOnlineHandler = () => {
+    this.stopSyncTimer();
     this.isOffline = false;
     this.muatProduk();
   }
 
   private onOfflineHandler = () => {
     this.isOffline = true;
+    this.startSyncTimer();
     this.cdr.markForCheck();
   }
 
   constructor(private produk: Produk, private keranjang: Keranjang,
-    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef, 
+    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef,
     private dex: Dexieservice, public auth: Auth) { }
 
   ngOnInit() {
@@ -64,6 +87,7 @@ export class ProdukPage implements OnInit {
   }
 
   ionViewWillLeave() {
+    this.stopSyncTimer();
     window.removeEventListener('online', this.onOnlineHandler);
     window.removeEventListener('offline', this.onOfflineHandler);
   }
@@ -78,11 +102,12 @@ export class ProdukPage implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.markForCheck();
-    
+
     this.produk.produkList(this.auth.getCabangAktif()).subscribe({
       next: async (data) => {
         this.semuaProduk = data;
         this.isOffline = false;
+        this.stopSyncTimer();
         try {
           await this.dex.simpanSemuaProduk(data);
         } catch (e) {
@@ -107,6 +132,12 @@ export class ProdukPage implements OnInit {
         } catch (e) {
           this.errorMessage = 'Gagal memuat data produk dari server maupun penyimpanan lokal.';
         }
+
+        if (!navigator.onLine) {
+          this.isOffline = true;
+          this.startSyncTimer();
+        }
+        
         this.isLoading = false;
         this.cdr.markForCheck();
         if (adaCache) {

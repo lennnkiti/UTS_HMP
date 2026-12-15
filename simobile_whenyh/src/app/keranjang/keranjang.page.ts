@@ -5,6 +5,7 @@ import { ItemBelanja, Pelanggan, TransaksiService } from '../transaksi.service';
 import { Produk } from '../produk';
 import { Auth } from '../auth';
 import { Dexieservice } from '../dexieservice';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-keranjang',
@@ -31,13 +32,35 @@ export class KeranjangPage implements OnInit {
   daftarCabang: any[] = [];
   cabangCheckout: number = 1;
 
+  timerSync: Subscription | undefined;
+
+  startSyncTimer() {
+    if (this.timerSync) {
+      return;
+    }
+    this.timerSync = interval(3000).subscribe(() => {
+      if (navigator.onLine && this.isOffline) {
+        this.muatStokDariServer();
+      }
+    });
+  }
+
+  stopSyncTimer() {
+    if (this.timerSync) {
+      this.timerSync.unsubscribe();
+      this.timerSync = undefined;
+    }
+  }
+
   private onOnlineHandler = () => {
+    this.stopSyncTimer();
     this.isOffline = false;
     this.muatStokDariServer();
   };
 
   private onOfflineHandler = () => {
     this.isOffline = true;
+    this.startSyncTimer();
     this.cdr.markForCheck();
   };
 
@@ -78,6 +101,7 @@ export class KeranjangPage implements OnInit {
   }
 
   ionViewWillLeave() {
+    this.stopSyncTimer();
     window.removeEventListener('online', this.onOnlineHandler);
     window.removeEventListener('offline', this.onOfflineHandler);
   }
@@ -91,6 +115,7 @@ export class KeranjangPage implements OnInit {
       next: async (data) => {
         this.daftarProduk = data;
         this.isOffline = false;
+        this.stopSyncTimer();
         try {
           await this.dex.simpanSemuaProduk(data);
         } catch (e) {
@@ -111,6 +136,10 @@ export class KeranjangPage implements OnInit {
           }
         } catch (e) {
           this.errorMessage = 'Gagal mengambil data stok terbaru dari server.';
+        }
+        if (!navigator.onLine) {
+          this.isOffline = true;
+          this.startSyncTimer();
         }
         this.isLoadingStok = false;
         this.cdr.markForCheck();

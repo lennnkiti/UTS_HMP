@@ -3,6 +3,7 @@ import { Produk } from '../produk';
 import { Auth } from '../auth';
 import { Transaksi, TransaksiService } from '../transaksi.service';
 import { Dexieservice } from '../dexieservice';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,13 +24,35 @@ export class DashboardPage implements OnInit {
   daftarCabang: any[] = [];
   cabangDipilih: string = 'all';
 
+  timerSync: Subscription | undefined;
+
+  startSyncTimer() {
+    if (this.timerSync) {
+      return;
+    }
+    this.timerSync = interval(3000).subscribe(() => {
+      if (navigator.onLine && this.isOffline) {
+        this.muatUlang();
+      }
+    });
+  }
+
+  stopSyncTimer() {
+    if (this.timerSync) {
+      this.timerSync.unsubscribe();
+      this.timerSync = undefined;
+    }
+  }
+
   private onOnlineHandler = () => {
+    this.stopSyncTimer();
     this.isOffline = false;
     this.muatUlang();
   };
 
   private onOfflineHandler = () => {
     this.isOffline = true;
+    this.startSyncTimer();
     this.cdr.markForCheck();
   };
 
@@ -62,6 +85,7 @@ export class DashboardPage implements OnInit {
   }
 
   ionViewWillLeave() {
+    this.stopSyncTimer();
     window.removeEventListener('online', this.onOnlineHandler);
     window.removeEventListener('offline', this.onOfflineHandler);
   }
@@ -95,6 +119,7 @@ export class DashboardPage implements OnInit {
       next: async (produkData: any[]) => {
         const daftarProduk = produkData || [];
         this.isOffline = false;
+        this.stopSyncTimer();
         this.setRingkasanProduk(daftarProduk);
 
         try {
@@ -122,6 +147,11 @@ export class DashboardPage implements OnInit {
             this.cdr.markForCheck();
           },
           error: () => {
+
+            if (!navigator.onLine) {
+              this.isOffline = true;
+              this.startSyncTimer();
+            }
             this.isLoading = false;
             this.errorMessage = 'Gagal memuat data transaksi di dashboard.';
             this.cdr.markForCheck();
@@ -140,6 +170,10 @@ export class DashboardPage implements OnInit {
           }
         } catch (e) {
           this.errorMessage = 'Gagal memuat data produk di dashboard.';
+        }
+        if (!navigator.onLine) {
+          this.isOffline = true;
+          this.startSyncTimer();
         }
         this.isLoading = false;
         this.cdr.markForCheck();
