@@ -84,7 +84,7 @@ Aplikasi sudah terhubung langsung ke backend **REST API PHP + MySQL** yang di-ho
    - Navigasi dinamis `/details/:id`.
    - Menampilkan rincian lengkap produk seperti : nama produk, stok tersisa, harga beli, harga jual, dan margin dari produk tersebut **Stok di Masing-Masing Cabang** (untuk akun admin).
 5. Form Tambah dan Edit Produk
-   - Membuat form untuk menambahkan produk baru dan mengedit produk yang sudah ada menggunakan Angular Reactive Forms.
+   - Membuat form untuk menambahkan produk baru dan mengedit produk yang sudah ada menggunakan Angular Reactive Forms ('FormModule' menggunakan '[(ngModel)]').
    - Terdapat pesan error yang muncul di bawah field yang salah tanpa mereset isian form.
 6. Toogle Dark Mode
    - Pergantian mode menjadi dark atau light yang bertujuan untuk kenyamanan penggunaan. Untuk menggunakan fitur ini dapat mencari tooglenya di halaman pengaturan.
@@ -123,4 +123,21 @@ Aplikasi sudah terhubung langsung ke backend **REST API PHP + MySQL** yang di-ho
     - Halaman Cabang (/cabang) menampilkan peta menggunakan Leaflet dengan layer Google Streets dan Geolocation perangkat (navigator.geolocation.getCurrentPosition).
     - Menampilkan 3 lokasi cabang Toko Makmur Jaya yang diambil dari tabel cabang, setiap marker dapat diklik untuk menampilkan popup berisi nama cabang, alamat, jam operasional, dan pemilik, serta daftar cabang di bawah peta dapat diklik untuk mengarahkan peta ke cabang terkait.
 18. Konversi ke Progressive Web App (PWA)
-    - Menggunakan @angular/pwa (ServiceWorkerModule / ngsw-config.json) dan manifest.webmanifest dengan identitas aplikasi SI Mobile serta ikon aplikasi (72×72 hingga 512×512) sehingga dapat di install ke home screen HP melalui https://pwa160424011.ubaya.fun.
+    - Menggunakan @angular/pwa (ServiceWorkerModule / ngsw-config.json) dan manifest.webmanifest dengan identitas aplikasi SI Mobile serta ikon aplikasi (72×72 hingga 512×512) sehingga dapat di install ke home screen HP melalui https://pwa160424011.ubaya.fun. Serta halaman fallback/offline yang muncul saat aplikasi dibuka atau kehilangan koneksi internet, dengan tombol Coba Lagi dan pintasan ke Daftar Produk dengan cache IndexedDB.
+
+## Daftar Endpoint PHP:
+Base URL: `https://ubaya.fun/hybrid/160424011/simobile_whenyh/`
+| No | Endpoint | Method | Parameter | Kegunaan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `login.php` | `POST` | `username`, `password` | Memverifikasi akun login dari tabel `users` (di-join dengan `cabang` untuk mengambil `nama_cabang`) dan mengembalikan data pengguna tanpa password. |
+| 2 | `cabang_list.php` | `GET` | - | Mengambil seluruh daftar lokasi cabang dari tabel `cabang` beserta data pemilik dari `users` (`nama_pemilik`, `telp_pemilik`, `alamat`, `jam_operasional`, `latitude`, `longitude`) untuk filter cabang dan peta Leaflet. |
+| 3 | `produk_list.php` | `GET` | `cabang_id` (`all` atau ID cabang) | Mengambil daftar produk beserta stok per cabang (`produk` + `stok_cabang`). Jika `cabang_id=all`, menghitung total stok seluruh cabang dan menyertakan nested array `stok_cabang` tiap cabang. |
+| 4 | `produk_detail.php` | `GET` | `id`, `cabang_id` | Mengambil detail 1 produk lengkap dengan nested array rincian `stok_cabang` di semua cabang serta flag `bisa_dihapus` (mengecek apakah produk pernah masuk `detail_transaksi`). |
+| 5 | `tambah_produk.php` | `POST` | `nama`, `kategori`, `stok`, `harga_beli`, `harga_jual`, `gambar`, `deskripsi`, `cabang_id` | Menambahkan produk baru ke tabel `produk` sekaligus membuat data stok awal pada `stok_cabang` untuk semua cabang (stok awal diisi pada `cabang_id` terpilih, cabang lain `0`). |
+| 6 | `update_produk.php` | `POST` | `id`, `nama`, `kategori`, `stok`, `harga_beli`, `harga_jual`, `gambar`, `deskripsi`, `cabang_id` | Memperbarui data produk pada tabel `produk` berdasarkan `id`, serta memperbarui atau menyisipkan `stok` cabang di `stok_cabang` (`ON DUPLICATE KEY UPDATE`) jika `cabang_id > 0`. |
+| 7 | `delete_produk.php` | `POST` | `id` | Menghapus data produk dari tabel `produk` berdasarkan `id` (serta melakukan pengecekan keterkaitan produk pada tabel `detail_transaksi`). |
+| 8 | `upload_image.php` | `POST` | `name`, `base64` | Menerima gambar berformat Base64 dari hasil tangkapan kamera (Capacitor Camera), men-decode ke file `.png`, lalu menyimpannya ke folder `images/` di server. |
+| 9 | `transaksi_list.php` | `GET` | `cabang_id` (`all` atau ID cabang) | Mengambil seluruh riwayat transaksi dalam struktur **Nested JSON** (header transaksi + `nama_cabang`, objek `pelanggan`, dan array `items` dari `detail_transaksi`). |
+| 10 | `transaksi_detail.php` | `GET` | `id` | Mengambil detail 1 transaksi berdasarkan `id` dalam struktur **Nested JSON** (info transaksi, `nama_cabang`, objek `pelanggan`, dan array `items` produk yang dibeli). |
+| 11 | `tambah_transaksi.php` | `POST` | `cabang_id`, `tanggal`, `nama_pelanggan`, `no_hp`, `total_harga`, `items` (JSON string) | Menyimpan transaksi baru ke tabel `transaksi` dan rincian item ke `detail_transaksi`, sekaligus mengurangi `stok` pada `stok_cabang` cabang terkait dan menambah `terjual` pada tabel `produk`. |
+
