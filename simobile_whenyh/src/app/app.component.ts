@@ -23,6 +23,7 @@ export class AppComponent {
     });
     window.addEventListener('offline', () => {
       this.isOffline = true;
+      this.router.navigate(['/offline']);
       this.cdr.markForCheck();
     });
 
@@ -39,7 +40,6 @@ export class AppComponent {
   logout() {
     this.auth.logout();
     this.keranjang.muatDariLocal();
-    this.router.navigate(['/login']);
 
     if (!navigator.onLine) {
       this.router.navigate(['/offline']);

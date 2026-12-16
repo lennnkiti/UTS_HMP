@@ -141,7 +141,7 @@ export class ProdukPage implements OnInit {
         this.isLoading = false;
         this.cdr.markForCheck();
         if (adaCache) {
-          setTimeout(() => this.munculkanProduk(), 0);
+          this.munculkanProduk();
         }
       },
     });
