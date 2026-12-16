@@ -1,5 +1,5 @@
 <ion-app>
-  <ion-menu *ngIf="auth.isLoggedIn" auto-hide="true" contentId="main-content">
+  <ion-menu *ngIf="auth.isLoggedIn && !isOffline" auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar>
         <ion-title>Menu Tambahan</ion-title>
@@ -42,7 +42,7 @@
   <ion-router-outlet id="main-content"></ion-router-outlet>
 
   <ion-tabs>
-    <ion-tab-bar slot="bottom" *ngIf="auth.isLoggedIn">
+    <ion-tab-bar slot="bottom" *ngIf="auth.isLoggedIn && !isOffline">
       <ion-tab-button tab="dashboard">
         <ion-icon name="home"></ion-icon>
         <ion-label>Beranda</ion-label>

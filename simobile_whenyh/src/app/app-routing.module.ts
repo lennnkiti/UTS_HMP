@@ -58,6 +58,10 @@ const routes: Routes = [
     path: 'cabang',
     loadChildren: () => import('./cabang/cabang.module').then( m => m.CabangPageModule)
   },
+  {
+    path: 'offline',
+    loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
+  },
 
 
 ];

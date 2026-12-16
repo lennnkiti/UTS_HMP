@@ -12,7 +12,13 @@
           "/index.html",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "/icons/*.png",
+          "/assets/**",
+          "/svg/cloud-offline-outline.svg",
+          "/svg/refresh-outline.svg",
+          "/svg/list-outline.svg",
+          "/svg/arrow-back.svg"
         ]
       }
     },

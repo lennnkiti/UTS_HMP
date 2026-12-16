@@ -1,0 +1,25 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Mode Offline</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div >
+    <h1 class="offline-title">
+       <ion-icon name="cloud-offline-outline" class="offline-icon"></ion-icon>
+       Tidak ada koneksi internet</h1>
+    <p>Aplikasi dibuka dalam keadaan offline total, mohon periksa jaringan Wi-Fi atau data seluler Anda.</p>
+
+    <ion-button (click)="cobaLagi()">
+      <ion-icon name="refresh-outline"></ion-icon>
+      Coba Lagi
+    </ion-button>
+
+    <ion-button *ngIf="auth.isLoggedIn" routerLink="/produk">
+      <ion-icon name="list-outline"></ion-icon>
+      Lihat Produk
+    </ion-button>
+  </div>
+
+</ion-content>
