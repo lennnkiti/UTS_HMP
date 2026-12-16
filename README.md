@@ -33,7 +33,7 @@ Anggota Kelompok : <br>
    - Buka menu File.
    - Pilih Open Folder.
    - Buka folder dari repositori yang sudah berhasil di clone
-   - Pilih folder "simobile_whenyh" lalu ope
+   - Pilih folder "simobile_whenyh" lalu open
 
 2. Jalankan SIMOBILE
    - Buka menu Terminal.
@@ -82,7 +82,7 @@ Aplikasi sudah terhubung langsung ke backend **REST API PHP + MySQL** yang di-ho
    - Terdapat juga filter Kategori produk menggunakan radio button.
 4. Detail Produk Via Route Parameter
    - Navigasi dinamis `/details/:id`.
-   - Menampilkan rincian lengkap produk seperti : nama produk, stok tersisa, harga beli, harga jual, dan margin dari produk tersebut **Stok di Masing-Masing Cabang** (untuk akun admin).
+   - Menampilkan rincian lengkap produk seperti : nama produk, stok tersisa, harga beli, harga jual, dan margin dari produk tersebut, serta **Stok di Masing-Masing Cabang** (untuk akun admin).
 5. Form Tambah dan Edit Produk
    - Membuat form untuk menambahkan produk baru dan mengedit produk yang sudah ada menggunakan Angular Reactive Forms ('FormModule' menggunakan '[(ngModel)]').
    - Terdapat pesan error yang muncul di bawah field yang salah tanpa mereset isian form.
@@ -123,7 +123,7 @@ Aplikasi sudah terhubung langsung ke backend **REST API PHP + MySQL** yang di-ho
     - Halaman Cabang (/cabang) menampilkan peta menggunakan Leaflet dengan layer Google Streets dan Geolocation perangkat (navigator.geolocation.getCurrentPosition).
     - Menampilkan 3 lokasi cabang Toko Makmur Jaya yang diambil dari tabel cabang, setiap marker dapat diklik untuk menampilkan popup berisi nama cabang, alamat, jam operasional, dan pemilik, serta daftar cabang di bawah peta dapat diklik untuk mengarahkan peta ke cabang terkait.
 18. Konversi ke Progressive Web App (PWA)
-    - Menggunakan @angular/pwa (ServiceWorkerModule / ngsw-config.json) dan manifest.webmanifest dengan identitas aplikasi SI Mobile serta ikon aplikasi (72×72 hingga 512×512) sehingga dapat di install ke home screen HP melalui https://pwa160424011.ubaya.fun. Serta halaman fallback/offline yang muncul saat aplikasi dibuka atau kehilangan koneksi internet, dengan tombol Coba Lagi dan pintasan ke Daftar Produk dengan cache IndexedDB.
+    - Menggunakan @angular/pwa (ServiceWorkerModule / ngsw-config.json) dan manifest.webmanifest dengan identitas aplikasi SI Mobile serta ikon aplikasi (72×72 hingga 512×512) sehingga dapat di install ke home screen HP melalui https://pwa160424011.ubaya.fun. Serta halaman fallback (/offline) yang muncul saat aplikasi dibuka atau kehilangan koneksi internet, dengan tombol Coba Lagi dan pintasan ke Daftar Produk dengan cache IndexedDB.
 
 ## Daftar Endpoint PHP:
 Base URL: `https://ubaya.fun/hybrid/160424011/simobile_whenyh/`
